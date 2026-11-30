@@ -202,7 +202,8 @@ def main(argv: list[str] | None = None) -> int:
         "suites": {name: run_suite(entries, analyzer, use_sep, a.verbose) for name, entries in suites.items()},
     }
 
-    baseline = json.loads(a.baseline.read_text()) if a.baseline.exists() else {}
+    baseline_text = a.baseline.read_text().strip() if a.baseline.is_file() or str(a.baseline) == "/dev/null" else ""
+    baseline = json.loads(baseline_text) if baseline_text else {}
     print(format_table(results, baseline))
 
     problems = compare(results, baseline, a.tolerance)
@@ -225,6 +226,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Résultats détaillés : {a.json}")
 
     if a.update_baseline:
+        if str(a.baseline) == "/dev/null":
+            print("[bench] --update-baseline impossible avec --baseline /dev/null", file=sys.stderr)
+            return 2
         a.baseline.write_text(json.dumps(baseline_from(results, baseline), indent=2, ensure_ascii=False) + "\n")
         print(f"Référence mise à jour : {a.baseline}")
         return 0
