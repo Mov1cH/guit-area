@@ -11,6 +11,14 @@ Moteur (engine/)
 - FFmpeg (LGPL-2.1+) — binaire système
 
 Interface (web/)
-- React (MIT), Vite (MIT), Tailwind CSS (MIT), shadcn/ui & Radix (MIT)
-- Lucide (ISC), Tone.js (MIT), alphaTab (MPL-2.0), SVGuitar (MIT)
-- Polices : Plus Jakarta Sans, JetBrains Mono, Righteous (SIL OFL 1.1)
+- React, React DOM (MIT), React Router (MIT), Vite (MIT), Tailwind CSS (MIT), tailwindcss-animate (MIT)
+- shadcn/ui (MIT, composants copiés dans web/src/components/ui) & Radix UI primitives (MIT)
+- class-variance-authority (Apache-2.0), clsx (MIT), tailwind-merge (MIT)
+- Lucide / lucide-react (ISC), Tone.js (MIT)
+- alphaTab (MPL-2.0), SVGuitar (MIT) — prévus hors MVP, non utilisés pour l'instant
+  (tablature et diagrammes : SVG maison)
+- Polices auto-hébergées via @fontsource (paquets MIT) : Plus Jakarta Sans, JetBrains Mono,
+  Righteous (SIL OFL 1.1)
+- Outils de développement : TypeScript (Apache-2.0), Vitest (MIT), Testing Library (MIT),
+  jsdom (MIT), ESLint (MIT), typescript-eslint (MIT), PostCSS & Autoprefixer (MIT)
+- Image Docker : nginx (BSD-2-Clause), Node.js (MIT) pour la construction

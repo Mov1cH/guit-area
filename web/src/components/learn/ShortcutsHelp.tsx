@@ -13,7 +13,7 @@ export function ShortcutsHelp({ open, onOpenChange }: { open: boolean; onOpenCha
           <Keyboard aria-hidden />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80">
+      <PopoverContent align="end" className="w-96 max-w-full">
         <h2 className="mb-3 text-base font-semibold">{t('learn.shortcuts')}</h2>
         <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">
           {SHORTCUT_HELP.map((s) => (

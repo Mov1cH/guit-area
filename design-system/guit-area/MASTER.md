@@ -13,6 +13,70 @@
 
 ---
 
+## Ajustements Guit Area (prévalent sur la génération ci-dessous)
+
+Généré par `ui-ux-pro-max --design-system "music audio player creative tool"`, puis ajusté au cadrage
+(outil **pédagogique**, pas une page marketing). En cas de conflit, cette section fait foi.
+Implémentation : `web/src/styles/tokens.css` (source unique de vérité, 3 couches primitive → sémantique → composant).
+
+### Couleurs (rôles)
+| Rôle | Sombre « studio » (défaut) | Clair |
+|---|---|---|
+| Fond | `#0F0F23` | `#F8FAFC` |
+| Carte | `#1B1B30` | `#FFFFFF` |
+| Texte | `#F8FAFC` | `#0F172A` |
+| Secondaire | `#94A3B8` | `#475569` |
+| Muted | `#27273B` | `#EEF2FF` |
+| Bordure | `#312E81` (bordure de contrôle forte `#818CF8`) | `#C7D2FE` (forte `#4338CA`) |
+| Primaire (sélection, marque) | `#4338CA` ; en texte `#A5B4FC` | `#4338CA` |
+| **Action / lecture (seule couleur d'action)** | `#22C55E` sur texte `#0F172A` | `#15803D` sur texte blanc |
+| Erreur | `#EF4444` ; en texte `#F87171` | `#DC2626` ; en texte `#B91C1C` |
+| Focus | `#FFFFFF` | `#4338CA` |
+| Incertitude (soulignement pointillé) | `#FBBF24` | `#B45309` |
+
+Le « Primary #1E1B4B » généré est remplacé par `#4338CA` (lisible comme fond de sélection).
+Contrastes vérifiés par test automatique (`web/src/styles/contrast.test.ts`) : texte ≥ 4,5:1, non-texte ≥ 3:1, deux thèmes.
+
+Pistes (toujours icône Lucide + libellé, jamais la couleur seule) : voix violet (Mic), batterie orange (Drum),
+basse bleu (AudioWaveform), guitare vert (Guitar), piano jaune (Piano), autres gris (AudioLines).
+
+### Typographie (remplace Righteous/Poppins)
+- UI : **Plus Jakarta Sans** — titres 32/24/20 px (600), texte 16 px (400, interligne 1,5).
+- **JetBrains Mono** : tablatures, comptage rythmique, BPM, temps, pourcentages.
+- **Righteous** : logo uniquement.
+- Accord en cours ≥ 48 px (700) — 64 px dès 1440 px ; accord suivant 32 px.
+- Polices auto-hébergées (@fontsource), aucun appel à Google Fonts.
+
+### Mise en page
+- Pas de « Feature-Rich Showcase » : l'accueil est un outil (dépôt de fichier + 3 étapes + morceaux récents).
+- Apprentissage : un écran pour jouer **sans défilement dès 1280 px** ; points de rupture 375 / 768 / 1024 / 1440.
+- Mobile (< 768 px) : panneaux en onglets (Accords, Rythme, Arpèges, Pistes), lecteur fixé en bas.
+- Débutant masque les panneaux avancés (arpèges) ; un interrupteur permet de les afficher.
+
+### Interaction et accessibilité (WCAG 2.2 AA)
+- Cibles ≥ 44×44 px pour toute action de pratique ; chaque action a un raccourci
+  (Espace, ←/→, ↑/↓ vitesse, L boucle A-B, 1-4 niveau, M métronome, +/− transposition, 0 début, ? aide).
+- Focus visible partout ; aria-label sur tous les boutons-icônes ; région aria-live désactivable pour l'accord en cours.
+- Animations 150-300 ms, toutes neutralisées par `prefers-reduced-motion`.
+- Accord de confiance < 0,5 : soulignement pointillé, corrigeable d'un clic.
+- Glisser-déposer toujours doublé d'un bouton « Choisir un fichier » (WCAG 2.5.7).
+
+### Voix et textes (skill brand)
+| Trait | On fait | On évite |
+|---|---|---|
+| Proche | tutoiement : « Dépose ton morceau » | vouvoiement, ton administratif |
+| Encourageante | « Pas à pas : commence lentement, la vitesse viendra. » | culpabiliser (« Erreur utilisateur ») |
+| Claire, sans jargon | « Place ton capodastre (la pince) sur la case 2. » | « Capo II, transposition diatonique » non expliqué |
+| Honnête | « Ce fichier est protégé contre la copie (DRM) : on ne peut pas le lire. » | messages vagues (« Erreur 415 ») |
+
+Erreurs : dire ce qui s'est passé + quoi faire ensuite, en une ou deux phrases. Textes : `web/src/i18n/fr.ts` (EN prêt dans `en.ts`).
+
+### Logo (skill design)
+Médiator indigo portant quatre barres croissantes vertes (égaliseur + 4 niveaux), mot-symbole Righteous.
+Fichiers : `brand/logo-mark.svg`, `brand/logo-full.svg`, favicon `web/public/favicon.svg`. Icônes d'interface : Lucide uniquement.
+
+---
+
 ## Global Rules
 
 ### Color Palette

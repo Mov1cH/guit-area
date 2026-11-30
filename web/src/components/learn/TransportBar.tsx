@@ -44,7 +44,7 @@ function SeekBar({ engine, duration, onSeek, loop }: { engine: AudioEngine; dura
         {loop.kind !== 'off' && (
           <div
             aria-hidden
-            className="pointer-events-none absolute top-1/2 h-3 -translate-y-1/2 rounded-sm border-x-2 border-action bg-muted"
+            className="pointer-events-none absolute top-1/2 z-10 h-4 -translate-y-1/2 rounded-sm border-2 border-action"
             style={{ left: pct(loop.a), width: loop.kind === 'on' ? pct(loop.b - loop.a) : 0 }}
           />
         )}
@@ -109,7 +109,7 @@ export function SpeedControl({ rate, onRate, className }: { rate: number; onRate
         aria-label={t('learn.speed')}
         className="w-24 xl:w-32"
       />
-      <span className="w-11 font-mono text-sm tabular" aria-hidden>
+      <span className="w-12 whitespace-nowrap font-mono text-sm tabular" aria-hidden>
         {t('learn.speedValue', { pct })}
       </span>
     </div>

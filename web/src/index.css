@@ -47,3 +47,15 @@
     text-underline-offset: 0.18em;
   }
 }
+
+/* Mouvement réduit : neutralise aussi les animations Tailwind (spin, pulse, animate-in…). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

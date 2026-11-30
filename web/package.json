@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "test": "vitest",
     "lint": "eslint .",
-    "typecheck": "tsc -b --noEmit"
+    "typecheck": "tsc -b --noEmit",
+    "dev:fixture": "vite --mode fixture",
+    "build:fixture": "tsc -b && vite build --mode fixture"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.0",
