@@ -104,7 +104,7 @@ class LevelChord(_Model):
     symbol: str
     soundingSymbol: str
     sourceSymbol: str
-    shape: Shape
+    shape: Shape | None  # None pour `N` (pas d'accord)
 
 
 class LevelRhythm(_StepPattern):
@@ -133,6 +133,7 @@ class Level(_Model):
     chords: list[LevelChord]
     rhythm: list[LevelRhythm]
     arpeggios: list[LevelArpeggio]
+    # Valeurs connues : very_simplified, no_beat_grid, unparsed_chords, arpeggios_need_doc (liste ouverte).
     warnings: list[str] = []
 
 
