@@ -1,0 +1,285 @@
+/*
+ * Guit Area — design tokens (source unique de vérité).
+ * Trois couches : primitives (valeurs brutes) → sémantiques (rôle, par thème) → composants.
+ * Les composants React et la config Tailwind ne lisent QUE les couches sémantique et composant.
+ * Thème sombre « studio » par défaut ; thème clair via [data-theme="light"].
+ * Contrastes vérifiés par src/styles/contrast.test.ts (texte ≥ 4,5:1, éléments non textuels ≥ 3:1).
+ */
+
+/* ───────────── 1. PRIMITIVES ───────────── */
+:root {
+  /* Neutres « studio » */
+  --prim-navy-950: #0f0f23;
+  --prim-navy-900: #1b1b30;
+  --prim-navy-850: #222238;
+  --prim-navy-800: #27273b;
+  --prim-slate-50: #f8fafc;
+  --prim-slate-100: #f1f5f9;
+  --prim-slate-400: #94a3b8;
+  --prim-slate-500: #64748b;
+  --prim-slate-600: #475569;
+  --prim-slate-900: #0f172a;
+  --prim-white: #ffffff;
+  --prim-black: #000000;
+
+  /* Indigo (marque) */
+  --prim-indigo-50: #eef2ff;
+  --prim-indigo-100: #e0e7ff;
+  --prim-indigo-200: #c7d2fe;
+  --prim-indigo-300: #a5b4fc;
+  --prim-indigo-400: #818cf8;
+  --prim-indigo-700: #4338ca;
+  --prim-indigo-800: #3730a3;
+  --prim-indigo-900: #312e81;
+
+  /* Vert « lecture » (seule couleur d'action) */
+  --prim-green-400: #4ade80;
+  --prim-green-500: #22c55e;
+  --prim-green-600: #16a34a;
+  --prim-green-700: #15803d;
+  --prim-green-800: #166534;
+
+  /* États */
+  --prim-red-400: #f87171;
+  --prim-red-500: #ef4444;
+  --prim-red-600: #dc2626;
+  --prim-red-700: #b91c1c;
+  --prim-amber-400: #fbbf24;
+  --prim-amber-700: #b45309;
+
+  /* Pistes */
+  --prim-violet-400: #a78bfa;
+  --prim-violet-700: #6d28d9;
+  --prim-orange-400: #fb923c;
+  --prim-orange-700: #c2410c;
+  --prim-blue-400: #60a5fa;
+  --prim-blue-700: #1d4ed8;
+  --prim-yellow-300: #fde047;
+  --prim-yellow-700: #a16207;
+
+  /* Espacements (base 4 px) */
+  --space-0: 0px;
+  --space-px: 1px;
+  --space-0-5: 0.125rem;
+  --space-1: 0.25rem;
+  --space-1-5: 0.375rem;
+  --space-2: 0.5rem;
+  --space-2-5: 0.625rem;
+  --space-3: 0.75rem;
+  --space-3-5: 0.875rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-9: 2.25rem;
+  --space-10: 2.5rem;
+  --space-11: 2.75rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+  --space-40: 10rem;
+  --space-48: 12rem;
+  --space-56: 14rem;
+  --space-64: 16rem;
+  --space-72: 18rem;
+  --space-80: 20rem;
+  --space-96: 24rem;
+
+  /* Typo */
+  --prim-font-jakarta: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --prim-font-jetbrains: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --prim-font-righteous: 'Righteous', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --prim-size-12: 0.75rem;
+  --prim-size-14: 0.875rem;
+  --prim-size-16: 1rem;
+  --prim-size-18: 1.125rem;
+  --prim-size-20: 1.25rem;
+  --prim-size-24: 1.5rem;
+  --prim-size-32: 2rem;
+  --prim-size-48: 3rem;
+  --prim-size-64: 4rem;
+
+  /* Rayons */
+  --prim-radius-4: 0.25rem;
+  --prim-radius-6: 0.375rem;
+  --prim-radius-8: 0.5rem;
+  --prim-radius-12: 0.75rem;
+  --prim-radius-16: 1rem;
+  --prim-radius-full: 9999px;
+
+  /* Mouvement */
+  --prim-duration-150: 150ms;
+  --prim-duration-200: 200ms;
+  --prim-duration-300: 300ms;
+  --prim-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --prim-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ───────────── 2. SÉMANTIQUES — thème sombre « studio » (défaut) ───────────── */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: var(--prim-navy-950);
+  --color-foreground: var(--prim-slate-50);
+  --color-card: var(--prim-navy-900);
+  --color-card-foreground: var(--prim-slate-50);
+  --color-popover: var(--prim-navy-900);
+  --color-popover-foreground: var(--prim-slate-50);
+  --color-muted: var(--prim-navy-800);
+  --color-muted-foreground: var(--prim-slate-400);
+  --color-surface-hover: var(--prim-navy-800);
+  --color-surface-raised: var(--prim-navy-850);
+  --color-border: var(--prim-indigo-900);
+  --color-border-strong: var(--prim-indigo-400);
+  --color-input: var(--prim-indigo-900);
+  --color-primary: var(--prim-indigo-700);
+  --color-primary-foreground: var(--prim-white);
+  --color-primary-hover: var(--prim-indigo-800);
+  --color-primary-text: var(--prim-indigo-300);
+  --color-action: var(--prim-green-500);
+  --color-action-hover: var(--prim-green-400);
+  --color-action-foreground: var(--prim-slate-900);
+  --color-action-text: var(--prim-green-500);
+  --color-destructive: var(--prim-red-500);
+  --color-destructive-foreground: var(--prim-black);
+  --color-destructive-text: var(--prim-red-400);
+  --color-warning: var(--prim-amber-400);
+  --color-ring: var(--prim-white);
+  --color-overlay: rgb(15 15 35 / 0.72);
+
+  --color-track-vocals: var(--prim-violet-400);
+  --color-track-drums: var(--prim-orange-400);
+  --color-track-bass: var(--prim-blue-400);
+  --color-track-guitar: var(--prim-green-400);
+  --color-track-piano: var(--prim-yellow-300);
+  --color-track-other: var(--prim-slate-400);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.45);
+  --glow-action: 0 0 0 4px rgb(34 197 94 / 0.18);
+}
+
+/* Thème clair */
+[data-theme='light'] {
+  color-scheme: light;
+  --color-background: var(--prim-slate-50);
+  --color-foreground: var(--prim-slate-900);
+  --color-card: var(--prim-white);
+  --color-card-foreground: var(--prim-slate-900);
+  --color-popover: var(--prim-white);
+  --color-popover-foreground: var(--prim-slate-900);
+  --color-muted: var(--prim-indigo-50);
+  --color-muted-foreground: var(--prim-slate-600);
+  --color-surface-hover: var(--prim-indigo-50);
+  --color-surface-raised: var(--prim-slate-100);
+  --color-border: var(--prim-indigo-200);
+  --color-border-strong: var(--prim-indigo-700);
+  --color-input: var(--prim-indigo-200);
+  --color-primary: var(--prim-indigo-700);
+  --color-primary-foreground: var(--prim-white);
+  --color-primary-hover: var(--prim-indigo-800);
+  --color-primary-text: var(--prim-indigo-700);
+  --color-action: var(--prim-green-700);
+  --color-action-hover: var(--prim-green-800);
+  --color-action-foreground: var(--prim-white);
+  --color-action-text: var(--prim-green-700);
+  --color-destructive: var(--prim-red-600);
+  --color-destructive-foreground: var(--prim-white);
+  --color-destructive-text: var(--prim-red-700);
+  --color-warning: var(--prim-amber-700);
+  --color-ring: var(--prim-indigo-700);
+  --color-overlay: rgb(15 23 42 / 0.4);
+
+  --color-track-vocals: var(--prim-violet-700);
+  --color-track-drums: var(--prim-orange-700);
+  --color-track-bass: var(--prim-blue-700);
+  --color-track-guitar: var(--prim-green-700);
+  --color-track-piano: var(--prim-yellow-700);
+  --color-track-other: var(--prim-slate-500);
+
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-md: 0 4px 12px rgb(15 23 42 / 0.08);
+  --shadow-lg: 0 12px 32px rgb(15 23 42 / 0.12);
+  --glow-action: 0 0 0 4px rgb(21 128 61 / 0.15);
+}
+
+/* Sémantiques indépendantes du thème */
+:root {
+  --font-ui: var(--prim-font-jakarta);
+  --font-mono: var(--prim-font-jetbrains);
+  --font-logo: var(--prim-font-righteous);
+
+  --font-size-caption: var(--prim-size-12);
+  --font-size-small: var(--prim-size-14);
+  --font-size-body: var(--prim-size-16);
+  --font-size-lead: var(--prim-size-18);
+  --font-size-h3: var(--prim-size-20);
+  --font-size-h2: var(--prim-size-24);
+  --font-size-h1: var(--prim-size-32);
+  --font-size-chord-next: var(--prim-size-32);
+  --font-size-chord-current: var(--prim-size-48);
+  --font-size-chord-hero: var(--prim-size-64);
+  --line-height-body: 1.5;
+  --line-height-tight: 1.15;
+
+  --radius-sm: var(--prim-radius-6);
+  --radius-md: var(--prim-radius-8);
+  --radius-lg: var(--prim-radius-12);
+  --radius-xl: var(--prim-radius-16);
+  --radius-full: var(--prim-radius-full);
+
+  --duration-fast: var(--prim-duration-150);
+  --duration-base: var(--prim-duration-200);
+  --duration-slow: var(--prim-duration-300);
+  --ease-out: var(--prim-ease-out);
+  --ease-in-out: var(--prim-ease-in-out);
+
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+}
+
+/* ───────────── 3. COMPOSANTS ───────────── */
+:root {
+  --touch-target-min: var(--space-11); /* 44 px */
+  --header-height: var(--space-14);
+  --player-height: var(--space-20);
+  --content-max-width: 90rem;
+  --learn-height: calc(100dvh - var(--header-height));
+  --mixer-width: var(--space-96);
+  --player-height-mobile: var(--space-32);
+
+  --button-height-sm: var(--space-9);
+  --button-height-md: var(--space-11);
+  --button-height-lg: var(--space-12);
+  --button-radius: var(--radius-md);
+  --button-play-size: var(--space-14);
+
+  --card-radius: var(--radius-lg);
+  --card-padding: var(--space-4);
+
+  --chord-current-size: var(--font-size-chord-current);
+  --chord-next-size: var(--font-size-chord-next);
+  --chord-strip-cell-width: var(--space-24);
+  --chord-diagram-width: var(--space-40);
+
+  --dropzone-min-height: var(--space-56);
+  --track-row-height: var(--space-14);
+  --tab-panel-height: var(--space-40);
+  --rhythm-cell-min: var(--space-10);
+  --progress-height: var(--space-2);
+  --uncertain-underline-width: 3px;
+}
+
+/* Mouvement réduit : toutes les durées tombent à ~0 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+  }
+}
