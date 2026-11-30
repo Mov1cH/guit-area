@@ -1,0 +1,26 @@
+# audio et artefacts lourds
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.opus
+*.mid
+models/
+stems/
+data/
+!fixtures/**/*.json
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+.ruff_cache/
+# node
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.DS_Store

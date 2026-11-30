@@ -1,0 +1,16 @@
+Guit Area — licences des composants tiers
+Le code de Guit Area est publié sous AGPL-3.0 (voir LICENSE).
+
+Moteur (engine/)
+- FastAPI (MIT), Uvicorn (BSD-3), Pydantic (MIT)
+- librosa (ISC), NumPy (BSD-3), SciPy (BSD-3), soundfile (BSD-3)
+- Demucs (MIT) — optionnel, modèle htdemucs_6s
+- madmom (code BSD, modèles CC BY-NC-SA 4.0 : usage non commercial) — optionnel
+- Basic Pitch (Apache-2.0) — optionnel
+- Essentia (AGPL-3.0) — optionnel
+- FFmpeg (LGPL-2.1+) — binaire système
+
+Interface (web/)
+- React (MIT), Vite (MIT), Tailwind CSS (MIT), shadcn/ui & Radix (MIT)
+- Lucide (ISC), Tone.js (MIT), alphaTab (MPL-2.0), SVGuitar (MIT)
+- Polices : Plus Jakarta Sans, JetBrains Mono, Righteous (SIL OFL 1.1)
