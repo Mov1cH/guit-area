@@ -2,13 +2,14 @@ Guit Area — licences des composants tiers
 Le code de Guit Area est publié sous AGPL-3.0 (voir LICENSE).
 
 Moteur (engine/)
-- FastAPI (MIT), Uvicorn (BSD-3), Pydantic (MIT)
+- FastAPI (MIT), Starlette (BSD-3), Uvicorn (BSD-3), Pydantic (MIT), python-multipart (Apache-2.0)
 - librosa (ISC), NumPy (BSD-3), SciPy (BSD-3), soundfile (BSD-3)
-- Demucs (MIT) — optionnel, modèle htdemucs_6s
+- Demucs (MIT) — optionnel, modèle htdemucs_6s ; PyTorch (BSD-3), torchaudio (BSD-2)
 - madmom (code BSD, modèles CC BY-NC-SA 4.0 : usage non commercial) — optionnel
 - Basic Pitch (Apache-2.0) — optionnel
 - Essentia (AGPL-3.0) — optionnel
-- FFmpeg (LGPL-2.1+) — binaire système
+- FFmpeg (LGPL-2.1+) — binaire système ; libopus (BSD-3) pour l'encodage des pistes
+- Développement : pytest (MIT), httpx (BSD-3), mir_eval (MIT), ruff (MIT)
 
 Interface (web/)
 - React (MIT), Vite (MIT), Tailwind CSS (MIT), shadcn/ui & Radix (MIT)
