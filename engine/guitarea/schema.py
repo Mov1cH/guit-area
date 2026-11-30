@@ -76,6 +76,8 @@ class _StepPattern(_Model):
 
 class Rhythm(_StepPattern):
     sectionIndex: int = Field(ge=0)
+    # F-ARP-01 (ajout rétrocompatible) : manière de jouer la section ; null si indéterminé.
+    style: Literal["strum", "arpeggio"] | None = None
 
 
 class Arpeggio(_Model):
