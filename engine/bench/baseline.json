@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "tolerancePoints": 2.0,
+  "note": "Valeurs null tant que le moteur (lot 1) n'est pas intégré : aucune porte. Après intégration : cd engine && python -m bench.run --only-synth --limit 10 --update-baseline (puis sans --limit pour synth:30), et committer ce fichier.",
+  "engineVersion": null,
+  "suites": {
+    "synth:10": {
+      "chords_majmin": null,
+      "chords_sevenths": null,
+      "beat_f": null,
+      "tempo_acc1": null,
+      "key_mirex": null
+    },
+    "synth:30": {
+      "chords_majmin": null,
+      "chords_sevenths": null,
+      "beat_f": null,
+      "tempo_acc1": null,
+      "key_mirex": null
+    }
+  }
+}

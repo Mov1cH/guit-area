@@ -15,3 +15,9 @@ Interface (web/)
 - React (MIT), Vite (MIT), Tailwind CSS (MIT), shadcn/ui & Radix (MIT)
 - Lucide (ISC), Tone.js (MIT), alphaTab (MPL-2.0), SVGuitar (MIT)
 - Polices : Plus Jakarta Sans, JetBrains Mono, Righteous (SIL OFL 1.1)
+
+Qualité et tests (dev uniquement, non distribués)
+- pytest (MIT), Ruff (MIT), mir_eval (MIT), httpx (BSD-3)
+- Playwright / @playwright/test (Apache-2.0), axe-core et @axe-core/playwright (MPL-2.0)
+- GitHub Actions officielles actions/checkout, setup-python, setup-node, cache, upload-artifact (MIT)
+- actionlint (MIT) et ShellCheck (GPL-3.0) : outils de vérification locaux, non inclus
