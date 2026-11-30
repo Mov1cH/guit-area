@@ -224,6 +224,8 @@ def check_balancier(pattern: str, subdivision: int) -> bool:
 def build_patterns() -> list[dict]:
     out = []
     for title, sig, sub, pattern in STRUM_PATTERNS:
+        if sub == 16 and not any(c != "-" for c in pattern[1::2]):
+            raise SystemExit(f"motif {title} sans double croche : à écrire en subdivision 8")
         if not check_balancier(pattern, sub):
             raise SystemExit(f"motif {title} contraire au balancier : {pattern}")
         out.append({"name": f"{title} : {pattern_sequence(pattern)}", "timeSignature": sig,

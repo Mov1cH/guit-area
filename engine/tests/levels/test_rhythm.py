@@ -45,8 +45,25 @@ def test_advanced_keeps_everything_with_sixteenth_balancier():
     assert accents == [0, 4]
 
 
-def test_advanced_eighth_pattern_uses_eighth_balancier():
-    assert level_pattern("D-DU-UDU", 8, [], M44, "advanced")[0] == "D---D-U---U-D-U-"
+def test_advanced_eighth_pattern_stays_in_eighths():
+    # Sans double croche, la subdivision minimale est 8 (temps = D, « et » = U).
+    assert level_pattern("D-DU-UDU", 8, [0], M44, "advanced") == ("D-DU-UDU", 8, [0])
+    assert level_pattern("D---D-U---U-D-U-", 16, [0, 4], M44, "advanced") == ("D-DU-UDU", 8, [0, 2])
+
+
+@pytest.mark.parametrize("level", ["beginner", "easy", "intermediate", "advanced"])
+@pytest.mark.parametrize("src, sub", [
+    (FIXTURE_PATTERN, 16), ("D-DU-UDU", 8), ("DUDUDUDUDUDUDUDU", 16), ("D-D-D-D-D-D-D-D-", 16),
+    ("D-xUD-xU", 8), ("-U-U-U-U", 8), ("D--UD-DUD--UD-DU", 16),
+])
+def test_minimal_subdivision_and_balancier_convention(level, src, sub):
+    pattern, subdivision, _ = level_pattern(src, sub, [0], M44, level)
+    assert len(pattern) == subdivision
+    if subdivision == 16:  # réservée aux motifs contenant des doubles croches
+        assert any(c != "-" for c in pattern[1::2])
+    else:
+        assert subdivision == 8
+    assert all(c == ("D" if i % 2 == 0 else "U") for i, c in enumerate(pattern) if c in "DU")
 
 
 def test_attack_count_never_grows_from_advanced_to_intermediate():
@@ -66,6 +83,9 @@ def test_pattern_library():
     assert len(lib) == 40
     assert len({p["name"] for p in lib}) == 40
     for p in lib:
+        assert len(p["pattern"]) == p["subdivision"] * (3 if p["timeSignature"] != "4/4" else 4) // 4
+        if p["subdivision"] == 16:
+            assert any(c != "-" for c in p["pattern"][1::2])
         assert p["name"].endswith(" : " + pattern_sequence(p["pattern"]))
     assert any(p["name"] == "Folk de base : B B H H B H" for p in lib)
 
@@ -73,7 +93,9 @@ def test_pattern_library():
 def test_pattern_names():
     assert pattern_name("D-D-D-D-", M44) == "Noires : B B B B"
     assert pattern_name("D-DU-UDU", M44) == "Folk de base : B B H H B H"
-    assert pattern_name("D---D-U---U-D-U-", M44) == "Folk de base : B B H H B H"  # même motif en doubles
+    # Le même motif réécrit en doubles (convention : « et » = D) garde son nom.
+    assert pattern_name("D---D-D---D-D-D-", M44) == "Folk de base : B B H H B H"
+    assert pattern_name("D-DUD-DUD-DUD-DU", M44) == "Galop : B B H B B H B B H B B H"
     assert pattern_name("D-DU-UD-", M44) == "Calypso : B B H H B"
     assert pattern_name("D-D-D-", Meter(3, 4)).startswith("Valse en noires")
     assert pattern_name("D-D-D-D-", Meter(5, 4)) == "Motif détecté"
@@ -93,4 +115,4 @@ def test_level_rhythm_sections():
 def test_three_four():
     pattern, sub, _ = level_pattern("D-DUDU", 6, [0], Meter(3, 4), "beginner")
     assert (pattern, sub) == ("D-D-D-", 6)
-    assert level_pattern("D-DUDU", 6, [0], Meter(3, 4), "advanced")[1] == 12
+    assert level_pattern("D-DUDU", 6, [0], Meter(3, 4), "advanced") == ("D-DUDU", 6, [0])

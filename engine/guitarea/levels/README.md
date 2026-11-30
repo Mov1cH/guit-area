@@ -13,7 +13,7 @@ absolue de -6 à +6 et capodastre recalculé ; sans `doc`, les arpèges sont vid
 | Accords | C A G E D Am Em Dm | + 7e ouverts (A7, D7, E7, G7, B7, C7, Am7, Em7, Dm7, Bm7, maj7 ouverts) ; Fmaj7 au lieu de F | + barrés E/A, sus2/sus4/7sus4, add9 | tout, renversements |
 | Plafond de difficulté | 3 | 5 | 7 | aucun |
 | Changements | ≤ 1 par mesure | ≤ 2 par mesure | calés sur la noire | comme détecté |
-| Rythmique | noires, tout en bas | croches B/H, temps toujours joués | sans doubles croches (syncopes, accents, étouffés gardés) | complet en doubles croches |
+| Rythmique | noires, tout en bas | croches B/H, temps toujours joués | sans doubles croches (syncopes, accents, étouffés gardés) | complet (subdivision 16 seulement s'il y a des doubles croches) |
 | Arpège | basse t.1 + accord gratté t.3 | basse + 3 cordes aiguës | motif détecté (p-i-m-a par défaut) | idem, forme réelle |
 | Tempo | 60 % | 75 % | 90 % | 100 % |
 | Capo (coût par case) | toujours cherché (0,25) | 0,5 | optionnel (1,5) | aucun : l'original n'est pas connu |
@@ -51,6 +51,9 @@ Exemples : C ouvert = 3, F barré = 7. Transition entre deux formes = nombre de 
   12 fondamentales (barrés E/A, puissance, dim, dim7, m7b5, aug, 6, m6, 9, m9, maj9, 13, add9).
 - `strum_patterns.json` : 40 motifs nommés en français (« Folk de base : B B H H B H »). Le nom retenu est celui
   du motif le plus proche (distance de Hamming sur la grille de doubles croches, même signature).
+  Convention du balancier (contrat) : pas pair = D, impair = U ; chaque motif est écrit dans la plus petite
+  subdivision qui le représente (8 sans double croche). Pour comparer, un motif en croches est réécrit en
+  doubles selon la même convention (le « et » devient D).
 
 **Ces fichiers sont générés : ne pas les éditer à la main.** Pour ajouter une forme :
 1. Ajouter une ligne `("Symbole", frets, doigts)` à `OPEN_SHAPES`, ou un gabarit à `MOVABLE_TEMPLATES`,

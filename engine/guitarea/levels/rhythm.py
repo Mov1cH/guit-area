@@ -5,7 +5,8 @@
    Avancé = motif complet ; Intermédiaire = sans doubles croches (garde syncopes, accents,
    étouffés) ; Facile = croches bas-haut, temps toujours joués, sans étouffés ni syncopes ;
    Débutant = noires, tout en bas.
-3. Coups bas/haut recalculés selon le balancier.
+3. Coups bas/haut recalculés selon le balancier (contrat) : pas pair = D, impair = U ;
+   chaque niveau émet la plus petite subdivision qui représente son motif (8 sans double croche).
 4. Nom pédagogique : motif le plus proche (distance de Hamming) de data/strum_patterns.json.
 """
 
@@ -73,6 +74,8 @@ def balance(cells: list[str]) -> list[str]:
 
 
 def _to_16(pattern: str, n16: int) -> str:
+    """Réécrit un motif en doubles croches selon la convention du balancier : en subdivision 16,
+    le « et » d'un motif en croches devient un coup bas (pas pair)."""
     n = len(pattern)
     if n == n16:
         return pattern
@@ -80,7 +83,7 @@ def _to_16(pattern: str, n16: int) -> str:
     for i, c in enumerate(pattern):
         if c != "-":
             out[min(n16 - 1, round(i * n16 / n))] = c
-    return "".join(out)
+    return "".join(balance(out))
 
 
 def hamming(a: str, b: str) -> int:
@@ -110,12 +113,10 @@ def level_pattern(pattern: str, subdivision: int | None, accents, meter: Meter,
     acc16 = _map_accents(accents, src_n, n16)
 
     if level == "advanced":
-        sixteenth = any(c != "-" for i, c in enumerate(s16) if i % 2 == 1)
-        if sixteenth:
+        if any(c != "-" for i, c in enumerate(s16) if i % 2 == 1):  # vraies doubles croches
             cells = balance(s16)
-        else:
-            cells = [c if c in "-x" else ("D" if i % 4 == 0 else "U") for i, c in enumerate(s16)]
-        return "".join(cells), n16, sorted(a for a in acc16 if cells[a] != "-")
+            return "".join(cells), n16, sorted(a for a in acc16 if cells[a] != "-")
+        level = "intermediate"  # motif en croches : subdivision minimale = croches
 
     e8 = [s16[2 * k] for k in range(n8)]          # retire les doubles croches
     acc8 = {a // 2 for a in acc16 if a % 2 == 0}
