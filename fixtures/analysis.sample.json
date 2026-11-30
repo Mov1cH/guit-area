@@ -25,8 +25,8 @@
     { "start": 17.5, "end": 20.0, "symbol": "D", "confidence": 0.87, "userEdited": false }
   ],
   "rhythm": [
-    { "sectionIndex": 0, "subdivision": 16, "pattern": "D---D-U--UD-D-U-", "accents": [0, 8] },
-    { "sectionIndex": 1, "subdivision": 16, "pattern": "D-U-D-U-D-U-D-U-", "accents": [0, 4, 8, 12] }
+    { "sectionIndex": 0, "subdivision": 8, "pattern": "D-DU-UDU", "accents": [0, 4] },
+    { "sectionIndex": 1, "subdivision": 16, "pattern": "D-DUD-DUD-DUD-DU", "accents": [0, 8] }
   ],
   "arpeggios": [ { "sectionIndex": 0, "pickingPattern": "p-i-m-a-m-i", "midiRef": "guitar.mid" } ],
   "levels": {},
