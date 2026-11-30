@@ -8,6 +8,7 @@ choix des formes (difficulté + transitions) -> mesure de l'écart harmonique.
 from __future__ import annotations
 
 import bisect
+import itertools
 import math
 from dataclasses import dataclass
 from functools import lru_cache
@@ -69,25 +70,36 @@ def resolve(level: str, root: int, quality: str, bass: int | None, key_major: in
     return _substitute(spec, root, quality, Key(key_major))
 
 
+@lru_cache(maxsize=8)
+def _vocab_entries(level: str) -> tuple:
+    """(accord, notes, difficulté minimale, formes) pour chaque accord du vocabulaire."""
+    out = []
+    for (r, q), shapes in sorted(vocabulary(level).items()):
+        cand = Chord(r, q)
+        out.append((cand, chord_tones(cand), _min_diff(shapes), shapes))
+    return tuple(out)
+
+
 def _substitute(spec: LevelSpec, root: int, quality: str, key: Key) -> Resolution:
     """Accord du vocabulaire le plus proche : notes communes, même fondamentale, relatif,
     même fonction tonale, diatonique, puis forme la plus facile."""
     target = Chord(root, quality)
     tt = chord_tones(target, with_bass=False)
     t_func = key.function(target)
+    scale = key.scale()
     best, best_score = None, None
-    for (r, q), shapes in vocabulary(spec.name).items():
-        cand = Chord(r, q)
+    for cand, tones, diff, shapes in _vocab_entries(spec.name):
+        r = cand.root
         relative = (target.is_minor and not cand.is_minor and r == (root + 3) % 12) or (
             not target.is_minor and cand.is_minor and r == (root + 9) % 12)
         score = (
-            len(tt & chord_tones(cand)),
+            len(tt & tones),
             r == root,
             relative,
             t_func is not None and key.function(cand) == t_func,
-            key.is_diatonic(cand),
-            -_min_diff(shapes),
-            -r, q,
+            tones <= scale,
+            -diff,
+            -r, cand.quality,
         )
         if best_score is None or score > best_score:
             best, best_score = (cand, shapes), score
@@ -143,7 +155,7 @@ def merge_segments(segments: list[Segment], points: list[float] | None) -> list[
     else:
         inner = [p for p in points if t0 + 1e-6 < p < t_end - 1e-6]
         bounds = [t0] + inner + [t_end]
-        cells = list(zip(bounds, bounds[1:]))
+        cells = list(itertools.pairwise(bounds))
     src_key = {s.source: s.key for s in segments}
     out: list[list] = []  # [start, end, key, {source: overlap}]
     j = 0
@@ -183,14 +195,13 @@ def select_shapes(options: list[tuple[dict, ...] | None]) -> list[dict | None]:
         return result
     prev_costs = [float(s["difficulty"]) for s in options[idx[0]]]
     back: list[list[int]] = []
-    for pi, ci in zip(idx, idx[1:]):
+    for pi, ci in itertools.pairwise(idx):
         prev, cur = options[pi], options[ci]
         costs, ptr = [], []
         for s in cur:
-            best_j = min(range(len(prev)),
-                         key=lambda j: (prev_costs[j] + TRANSITION_WEIGHT * transition_cost(prev[j], s), j))
-            costs.append(prev_costs[best_j] + TRANSITION_WEIGHT * transition_cost(prev[best_j], s)
-                         + s["difficulty"])
+            cands = [prev_costs[j] + TRANSITION_WEIGHT * transition_cost(prev[j], s) for j in range(len(prev))]
+            best_j = min(range(len(prev)), key=lambda j: (cands[j], j))
+            costs.append(cands[best_j] + s["difficulty"])
             ptr.append(best_j)
         prev_costs = costs
         back.append(ptr)

@@ -113,7 +113,7 @@ class Chord:
     def tones(self) -> frozenset[int]:
         return chord_tones(self)
 
-    def transpose(self, semitones: int) -> "Chord":
+    def transpose(self, semitones: int) -> Chord:
         bass = None if self.bass is None else (self.bass + semitones) % 12
         return Chord((self.root + semitones) % 12, self.quality, self.extensions, bass)
 
@@ -244,7 +244,7 @@ class Key:
         """Tonique de la gamme majeure relative (La mineur -> Do)."""
         return self.tonic if self.mode != "minor" else (self.tonic + 3) % 12
 
-    def transpose(self, semitones: int) -> "Key":
+    def transpose(self, semitones: int) -> Key:
         return Key((self.tonic + semitones) % 12, self.mode)
 
     @property

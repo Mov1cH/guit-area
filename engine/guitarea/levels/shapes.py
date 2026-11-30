@@ -53,18 +53,24 @@ def transition_cost(a: dict | None, b: dict | None) -> int:
     """
     if b is None:
         return 0
+    pa = _finger_positions(a) if a is not None else {}
+    return sum(1 for fg, pos in _finger_positions(b).items() if pa.get(fg) != pos)
 
-    def positions(shape: dict | None) -> dict[int, tuple]:
-        out: dict[int, list] = {}
-        if shape is None:
-            return {}
+
+_POS_CACHE: dict[tuple, dict[int, tuple]] = {}
+
+
+def _finger_positions(shape: dict) -> dict[int, tuple]:
+    """doigt -> ((corde, case), ...) ; mis en cache par (frets, fingers)."""
+    key = (tuple(shape["frets"]), tuple(shape["fingers"]))
+    pos = _POS_CACHE.get(key)
+    if pos is None:
+        acc: dict[int, list] = {}
         for idx, (fr, fg) in enumerate(zip(shape["frets"], shape["fingers"])):
             if fg > 0 and fr > 0:
-                out.setdefault(fg, []).append((idx, fr))
-        return {k: tuple(v) for k, v in out.items()}
-
-    pa, pb = positions(a), positions(b)
-    return sum(1 for fg, pos in pb.items() if pa.get(fg) != pos)
+                acc.setdefault(fg, []).append((idx, fr))
+        pos = _POS_CACHE[key] = {k: tuple(v) for k, v in acc.items()}
+    return pos
 
 
 def shape_pcs(frets: list[int]) -> list[int]:
@@ -143,7 +149,7 @@ def slash_variant(entry: dict, bass: int) -> dict | None:
             cand_frets, cand_fingers = frets[:], fingers[:]
         else:
             fretted = [f for i, f in enumerate(frets) if f > 0 and i != s]
-            for g in range(0, 13):
+            for g in range(13):
                 if (OPEN_STRINGS[s] + g) % 12 != bass:
                     continue
                 if barre and (6 - s) <= barre["fromString"] and g < barre["fret"]:

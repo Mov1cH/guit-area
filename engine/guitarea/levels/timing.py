@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import dataclass
 from statistics import median
@@ -77,7 +78,7 @@ class Grid:
             return list(self.downbeats)
         pts = []
         dbs = self.downbeats + [self.downbeats[-1] + self.bar_duration] if self.downbeats else []
-        for a, b in zip(dbs, dbs[1:]):
+        for a, b in itertools.pairwise(dbs):
             in_bar = [a] + [x for x in self.beats if a + 1e-6 < x < b - 1e-6]
             pts.append(a)
             pts.append(in_bar[len(in_bar) // 2] if len(in_bar) >= 2 else (a + b) / 2)
@@ -100,9 +101,9 @@ def build_grid(doc: dict, t_end: float) -> Grid:
     if not downbeats and beats:
         downbeats = beats[::beats_per_bar]
     if len(downbeats) >= 2:
-        bar = median(b - a for a, b in zip(downbeats, downbeats[1:]))
+        bar = median(b - a for a, b in itertools.pairwise(downbeats))
     elif len(beats) >= 2:
-        bar = median(b - a for a, b in zip(beats, beats[1:])) * beats_per_bar
+        bar = median(b - a for a, b in itertools.pairwise(beats)) * beats_per_bar
     else:
         bar = 2.0
     bar = bar if bar > 0 else 2.0
@@ -111,7 +112,7 @@ def build_grid(doc: dict, t_end: float) -> Grid:
         while downbeats[-1] + bar < t_end - 1e-6:
             downbeats.append(downbeats[-1] + bar)
     if len(beats) >= 2:
-        period = median(b - a for a, b in zip(beats, beats[1:]))
+        period = median(b - a for a, b in itertools.pairwise(beats))
         while period > 0 and beats[-1] + period < t_end - 1e-6:
             beats.append(beats[-1] + period)
     return Grid(beats, downbeats, meter, bar, has_beats)

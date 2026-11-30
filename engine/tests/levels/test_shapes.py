@@ -1,5 +1,12 @@
 from guitarea.levels.shapes import (
-    check_shape, difficulty, load_shapes, public_shape, shape_index, shape_pcs, slash_variant, transition_cost,
+    check_shape,
+    difficulty,
+    load_shapes,
+    public_shape,
+    shape_index,
+    shape_pcs,
+    slash_variant,
+    transition_cost,
 )
 from guitarea.levels.theory import parse_chord
 

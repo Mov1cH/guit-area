@@ -1,7 +1,14 @@
 import pytest
 
 from guitarea.levels.theory import (
-    FLAT_NAMES, Chord, ChordParseError, Key, chord_tones, note_pc, parse_chord, transpose_symbol,
+    FLAT_NAMES,
+    Chord,
+    ChordParseError,
+    Key,
+    chord_tones,
+    note_pc,
+    parse_chord,
+    transpose_symbol,
 )
 
 C, Db, D, Eb, E, F, Gb, G, Ab, A, Bb, B = range(12)

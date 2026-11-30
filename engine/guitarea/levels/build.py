@@ -209,4 +209,4 @@ def transpose_level(level: dict, semitones: int, doc: dict | None = None,
     }
 
 
-__all__ = ["build_levels", "build_level", "transpose_level", "prepare", "GUITAR_NAMES"]
+__all__ = ["GUITAR_NAMES", "build_level", "build_levels", "prepare", "transpose_level"]

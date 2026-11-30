@@ -15,7 +15,7 @@ import json
 import sys
 
 from guitarea.levels.shapes import DATA_DIR, OPEN_STRINGS, check_shape, difficulty
-from guitarea.levels.theory import GUITAR_NAMES, QUALITY_DISPLAY, Chord, parse_chord
+from guitarea.levels.theory import GUITAR_NAMES, QUALITY_DISPLAY, parse_chord
 
 SHAPES_VERSION = 1
 PATTERNS_VERSION = 1

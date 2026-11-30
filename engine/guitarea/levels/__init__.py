@@ -8,4 +8,4 @@ API publique :
 from .build import build_level, build_levels, transpose_level
 from .theory import Chord, ChordParseError, parse_chord
 
-__all__ = ["build_levels", "build_level", "transpose_level", "parse_chord", "Chord", "ChordParseError"]
+__all__ = ["Chord", "ChordParseError", "build_level", "build_levels", "parse_chord", "transpose_level"]
