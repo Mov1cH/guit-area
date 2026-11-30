@@ -19,6 +19,8 @@ log = logging.getLogger(__name__)
 CHORD_WINDOW = 0.035  # notes simultanées (accord plaqué) si écart < 35 ms
 MAX_POLYPHONY_RATIO = 0.5  # au-delà, la section est considérée grattée
 MIN_NOTES = 3
+GHOST_GAP = 0.03  # une note qui prolonge la même hauteur à moins de 30 ms…
+GHOST_RATIO = 0.7  # … avec une amplitude < 70 % de la précédente est un artefact de découpe
 
 
 @dataclass
@@ -26,6 +28,7 @@ class Note:
     start: float
     end: float
     pitch: int
+    amplitude: float = 1.0
 
 
 def basic_pitch_available() -> bool:
@@ -39,7 +42,19 @@ def transcribe(wav: Path, midi_out: Path) -> list[Note]:  # pragma: no cover - e
     _, midi, events = predict(str(wav), ICASSP_2022_MODEL_PATH)
     midi_out.parent.mkdir(parents=True, exist_ok=True)
     midi.write(str(midi_out))
-    return [Note(float(s), float(e), int(p)) for s, e, p, *_ in events]
+    return remove_ghosts([Note(float(s), float(e), int(p), float(a)) for s, e, p, a, *_ in events])
+
+
+def remove_ghosts(notes: list[Note]) -> list[Note]:
+    """Supprime les prolongations d'une note découpée en deux par la transcription."""
+    kept: list[Note] = []
+    for n in sorted(notes, key=lambda n: n.start):
+        prev = next((k for k in reversed(kept) if k.pitch == n.pitch), None)
+        if prev and abs(n.start - prev.end) < GHOST_GAP and n.amplitude < GHOST_RATIO * prev.amplitude:
+            prev.end = max(prev.end, n.end)
+            continue
+        kept.append(n)
+    return kept
 
 
 def _groups(notes: list[Note]) -> list[list[Note]]:

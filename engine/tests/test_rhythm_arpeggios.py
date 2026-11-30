@@ -76,3 +76,31 @@ def test_picking_pattern():
 def test_picking_fingers_by_pitch(seq, expected):
     notes = [Note(i * 0.25, i * 0.25 + 0.2, p) for i, p in enumerate(seq)]
     assert picking_pattern(notes) == expected
+
+
+def test_remove_ghosts():
+    from guitarea.analysis.arpeggios import remove_ghosts
+
+    notes = [Note(0.5, 0.74, 67, 0.56), Note(0.74, 1.0, 67, 0.33), Note(1.0, 1.2, 67, 0.5)]
+    assert [(n.start, n.end) for n in remove_ghosts(notes)] == [(0.5, 1.0), (1.0, 1.2)]
+
+
+@pytest.mark.skipif(not __import__("guitarea.analysis.arpeggios", fromlist=["x"]).basic_pitch_available(),
+                    reason="extra [transcription] absent")
+def test_basic_pitch_on_synthetic_arpeggio(tmp_path):
+    import soundfile as sf
+
+    from guitarea.analysis.arpeggios import transcribe
+
+    sr, seq = 44100, [48, 64, 67, 72, 67, 64] * 4
+    y = np.zeros(int(sr * 6.5))
+    for i, m in enumerate(seq):
+        a, n = int(i * 0.25 * sr), int(0.5 * sr)
+        t = np.arange(n) / sr
+        y[a:a + n] += 0.3 * np.sin(2 * np.pi * 440 * 2 ** ((m - 69) / 12) * t) * np.exp(-t / 0.3)
+    sf.write(str(tmp_path / "g.wav"), np.stack([y, y], 1), sr)
+    notes = transcribe(tmp_path / "g.wav", tmp_path / "guitar.mid")
+    assert (tmp_path / "guitar.mid").exists()
+    out = extract_arpeggios(notes, [{"label": "verse", "start": 0, "end": 6}], np.array([0.0, 1.5, 3.0, 4.5]))
+    print("motif basic-pitch :", out)
+    assert out and out[0]["pickingPattern"].startswith("p-i-m-a")
