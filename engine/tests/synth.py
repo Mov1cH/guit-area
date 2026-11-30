@@ -40,19 +40,36 @@ def render(
     strum: str = "D-DU-UDU",
     click: bool = True,
     seed: int = 0,
+    arpeggio: str | None = None,
+    parts: list[tuple[list[str], int, float]] | None = None,
 ) -> dict:
-    """Une mesure 4/4 par accord, `strum` = motif sur 8 croches (attaques), clic sur chaque temps."""
+    """Une mesure 4/4 par accord, `strum` = motif sur 8 croches (attaques), clic sur chaque temps.
+
+    `arpeggio` : au lieu de gratter, une note par pas, chiffre = index dans [basse, 3 notes, octave]
+    (ex. "01232123"). `parts` : structure [(progression, répétitions, gain)] qui remplace
+    progression × repeats (gain = volume relatif de la partie).
+    """
     rng = np.random.default_rng(seed)
     beat = 60.0 / bpm
     bar = 4 * beat
-    chords = progression * repeats
+    parts = parts or [(progression, repeats, 1.0)]
+    chords = [c for prog, rep, _ in parts for c in prog * rep]
+    gains = [g for prog, rep, g in parts for _ in prog * rep]
     total = int(SR * (bar * len(chords) + 0.5))
     y = np.zeros(total)
-    step = bar / len(strum)
+    step = bar / len(arpeggio or strum)
     for i, sym in enumerate(chords):
         bar_start = i * bar
         n_bar = int(bar * SR)
-        notes = sum(_tone(m, n_bar, 0.12) for m in _chord_midis(sym))
+        if arpeggio:
+            midis = _chord_midis(sym)
+            for k, c in enumerate(arpeggio):
+                a, n = int((bar_start + k * step) * SR), int(2 * step * SR)
+                env = np.exp(-np.arange(n) / (0.3 * SR))
+                seg = y[a:a + n]
+                seg += (_tone(midis[int(c)], n, 0.3) * env)[: len(seg)] * gains[i]
+            continue
+        notes = sum(_tone(m, n_bar, 0.12) for m in _chord_midis(sym)) * gains[i]
         for k, c in enumerate(strum):
             if c == "-":
                 continue
@@ -62,7 +79,8 @@ def render(
             n = int((nxt - k) * step * SR)
             env = np.exp(-np.arange(n) / (0.25 * SR)) * (1.0 if c == "D" else 0.7)
             off = a - int(bar_start * SR)
-            y[a:a + n] += notes[off:off + n] * env[: len(notes[off:off + n])]
+            m = min(n, len(y) - a, len(notes) - off)
+            y[a:a + m] += notes[off:off + m] * env[:m]
     if click:
         n = int(0.03 * SR)
         burst = rng.standard_normal(n) * np.exp(-np.arange(n) / (0.005 * SR))
