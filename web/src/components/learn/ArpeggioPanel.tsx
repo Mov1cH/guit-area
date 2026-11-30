@@ -2,7 +2,6 @@ import { useCallback } from 'react';
 import type { AudioEngine } from '@/audio/engine';
 import type { ArpeggioNote, ChordShape, LevelArpeggio, Section, Tempo } from '@/lib/analysis';
 import { usePositionValue } from '@/hooks/useEngine';
-import { Card } from '@/components/ui/card';
 import { barAt, forSection, indexAt, sectionIndexAt, stepAt } from '@/lib/timeline';
 import type { ViewChord } from '@/lib/view';
 import { useI18n } from '@/i18n';
@@ -81,9 +80,9 @@ export function ArpeggioPanel({ engine, arpeggios, chords, sections, tempo, clas
   const height = TOP + 5 * LINE_GAP + 34;
 
   return (
-    <Card data-testid="arpeggio-panel" className={cn('flex flex-col gap-3 p-4', className)} aria-labelledby="arp-title">
+    <section data-testid="arpeggio-panel" className={cn('flex flex-col gap-3', className)} aria-labelledby="arp-title">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="arp-title" className="text-base font-semibold">
+        <h2 id="arp-title" className="label-caps text-muted-foreground">
           {t('learn.arpeggio')}
         </h2>
         {arp && <span className="font-mono text-sm text-primary-text">{arp.picking}</span>}
@@ -93,13 +92,13 @@ export function ArpeggioPanel({ engine, arpeggios, chords, sections, tempo, clas
       ) : (
         <div className="overflow-x-auto">
           <svg viewBox={`0 0 ${width} ${height}`} className="h-auto max-h-40 w-full min-w-80" role="img" aria-label={`${t('learn.arpeggio')} ${arp.picking}`}>
-            <rect x={LEFT + active * COL} y={2} width={COL} height={height - 4} rx={6} className="fill-muted" />
+            <rect x={LEFT + active * COL} y={2} width={COL} height={height - 4} rx={2} className="fill-muted" />
             {[1, 2, 3, 4, 5, 6].map((s) => (
               <g key={s}>
                 <text x={4} y={TOP + (s - 1) * LINE_GAP + 4} className="fill-muted-foreground font-mono" fontSize={11}>
                   {['e', 'B', 'G', 'D', 'A', 'E'][s - 1]}
                 </text>
-                <line x1={LEFT} x2={width - 8} y1={TOP + (s - 1) * LINE_GAP} y2={TOP + (s - 1) * LINE_GAP} className="stroke-muted-foreground" strokeWidth={1} />
+                <line x1={LEFT} x2={width - 8} y1={TOP + (s - 1) * LINE_GAP} y2={TOP + (s - 1) * LINE_GAP} className="stroke-border-strong" strokeWidth={1} />
               </g>
             ))}
             {barNotes.map((n, i) => {
@@ -108,8 +107,8 @@ export function ArpeggioPanel({ engine, arpeggios, chords, sections, tempo, clas
               const on = n.step === active;
               return (
                 <g key={i}>
-                  <rect x={x - 9} y={y - 8} width={18} height={16} rx={4} className={on ? 'fill-primary' : 'fill-card'} />
-                  <text x={x} y={y + 4} textAnchor="middle" className={cn('font-mono', on ? 'fill-primary-foreground' : 'fill-foreground')} fontSize={12} fontWeight={600}>
+                  <rect x={x - 9} y={y - 8} width={18} height={16} rx={4} className={on ? 'fill-action' : 'fill-background'} />
+                  <text x={x} y={y + 4} textAnchor="middle" className={cn('font-mono', on ? 'fill-action-foreground' : 'fill-foreground')} fontSize={12} fontWeight={600}>
                     {n.fret ?? '×'}
                   </text>
                 </g>
@@ -118,7 +117,7 @@ export function ArpeggioPanel({ engine, arpeggios, chords, sections, tempo, clas
             {[...fingerAt].map(([step, finger]) => {
               const on = step === active;
               return (
-                <text key={`f${step}`} x={LEFT + step * COL + COL / 2} y={TOP + 5 * LINE_GAP + 26} textAnchor="middle" className={cn('font-mono', on ? 'fill-primary-text' : 'fill-muted-foreground')} fontSize={13} fontWeight={on ? 700 : 400}>
+                <text key={`f${step}`} x={LEFT + step * COL + COL / 2} y={TOP + 5 * LINE_GAP + 26} textAnchor="middle" className={cn('font-mono', on ? 'fill-action-text' : 'fill-muted-foreground')} fontSize={13} fontWeight={on ? 700 : 400}>
                   {finger}
                 </text>
               );
@@ -126,7 +125,7 @@ export function ArpeggioPanel({ engine, arpeggios, chords, sections, tempo, clas
           </svg>
         </div>
       )}
-      <p className="text-xs text-muted-foreground xl:hidden 2xl:block">{t('learn.arpeggioHint')}</p>
-    </Card>
+      <p className="text-xs text-muted-foreground xl:hidden">{t('learn.arpeggioHint')}</p>
+    </section>
   );
 }

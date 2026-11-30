@@ -51,20 +51,20 @@ export function ChordTimeline({ engine, chords, sections, onSeek, onEditChord, o
                 onClick={() => onLoopSection(s)}
                 title={t('learn.loopSection', { section: name })}
                 className={cn(
-                  'relative inline-flex min-h-touch shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors duration-fast hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  i === curSection ? 'border-primary-text text-foreground' : 'text-muted-foreground',
+                  'relative inline-flex min-h-touch shrink-0 items-center gap-1.5 rounded-sm px-2 font-display text-sm font-semibold uppercase tracking-label transition-colors duration-fast hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  i === curSection ? 'bg-muted text-foreground' : 'text-muted-foreground',
                 )}
               >
                 <Repeat className="size-3.5" aria-hidden />
                 <span className="sr-only">{t('learn.loopSectionPrefix')} </span>
                 {name}{' '}
-                <span className="font-mono font-normal">{formatTime(s.start)}</span>
+                <span className="font-mono text-xs font-normal normal-case tracking-normal">{formatTime(s.start)}</span>
               </button>
             );
           })}
         </div>
       )}
-      <ol ref={scroller} className="flex min-w-0 flex-1 gap-1 overflow-x-auto pb-1">
+      <ol ref={scroller} className="flex min-w-0 flex-1 overflow-x-auto border-y border-r">
         {chords.map((c, i) => {
           const active = i === cur;
           const unsure = isUncertain(c);
@@ -76,13 +76,13 @@ export function ChordTimeline({ engine, chords, sections, onSeek, onEditChord, o
                 aria-current={active ? 'true' : undefined}
                 title={unsure ? t('learn.uncertain') : undefined}
                 className={cn(
-                  'relative flex h-btn-lg w-chord-cell flex-col items-start justify-center gap-1 rounded-md border px-3 text-left transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  active ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:bg-accent',
+                  'relative flex h-chord-cell w-chord-cell flex-col items-start justify-center gap-1 border-l-2 border-border-strong px-3 text-left transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                  active ? 'bg-muted' : 'hover:bg-accent',
                 )}
               >
-                <span className={cn('font-semibold leading-none', unsure && 'underline-uncertain')}>{c.symbol === 'N' ? '—' : c.symbol}</span>
+                <span className={cn('font-display text-h2 font-semibold leading-none', active ? 'text-action-text' : 'text-foreground', unsure && 'underline-uncertain')}>{c.symbol === 'N' ? '—' : c.symbol}</span>
                 {c.symbol === 'N' && <span className="sr-only">{t('learn.noChord')}</span>}{' '}
-                <span className={cn('font-mono text-xs leading-none', active ? 'text-primary-foreground' : 'text-muted-foreground')}>{formatTime(c.start)}</span>
+                <span className="font-mono text-xs leading-none text-muted-foreground">{formatTime(c.start)}</span>
                 {unsure && <span className="sr-only"> — {t('learn.uncertain')}</span>}
               </button>
             </li>

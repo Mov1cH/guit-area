@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import type { AudioEngine } from '@/audio/engine';
 import type { RhythmPattern, Section, Tempo } from '@/lib/analysis';
 import { usePositionValue } from '@/hooks/useEngine';
-import { Card } from '@/components/ui/card';
 import { beatsPerBar, forSection, mapRhythm, sectionIndexAt, stepAt, type StrokeKind } from '@/lib/timeline';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -34,21 +33,21 @@ export function RhythmPanel({ engine, rhythm, sections, tempo, className }: Prop
   const sub = current?.subdivision ?? 8;
   const selStep = useCallback((p: number) => stepAt(tempo, sub, p), [tempo, sub]);
   const active = usePositionValue(engine, selStep);
-  const cols = Math.min(8, steps.length || 8);
+  const cols = steps.length > 8 ? 8 : steps.length || 8;
 
   return (
-    <Card data-testid="rhythm-panel" className={cn('flex flex-col gap-3 p-4', className)} aria-labelledby="rhythm-title">
+    <section data-testid="rhythm-panel" className={cn('flex flex-col gap-3', className)} aria-labelledby="rhythm-title">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="rhythm-title" className="text-base font-semibold">
+        <h2 id="rhythm-title" className="label-caps text-muted-foreground">
           {t('learn.rhythm')}
         </h2>
-        {current?.name && <span className="text-sm text-primary-text">{current.name}</span>}
+        {current?.name && <span className="font-display text-base font-medium uppercase tracking-label text-primary-text">{current.name}</span>}
       </div>
       {steps.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('learn.rhythmEmpty')}</p>
       ) : (
-        <ol className="grid gap-1" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-          {steps.map((s) => {
+        <ol className="grid border-y" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+          {steps.map((s, i) => {
             const Icon = ICON[s.stroke];
             const isActive = s.index === active;
             return (
@@ -56,34 +55,42 @@ export function RhythmPanel({ engine, rhythm, sections, tempo, className }: Prop
                 key={s.index}
                 aria-current={isActive ? 'step' : undefined}
                 className={cn(
-                  'flex flex-col items-center gap-0.5 rounded-md border py-1.5 transition-colors duration-fast',
-                  isActive ? 'border-primary-text bg-primary text-primary-foreground' : s.onBeat ? 'border-border bg-raised' : 'border-transparent bg-muted',
+                  'relative flex flex-col items-center gap-1 pb-2 pt-3 transition-colors duration-fast',
+                  i % cols !== 0 && (s.onBeat ? 'border-l border-border-strong' : 'border-l border-border'),
+                  isActive && 'bg-muted',
                 )}
               >
-                <span className="flex h-7 items-center justify-center">
+                <span className="flex h-8 items-center justify-center">
                   {Icon ? (
                     <Icon
                       aria-hidden
-                      strokeWidth={s.accent ? 3 : 2}
+                      strokeWidth={s.accent ? 3 : 2.25}
                       className={cn(
-                        s.accent ? 'size-7' : 'size-5',
-                        !isActive && (s.stroke === 'mute' ? 'text-muted-foreground' : s.stroke === 'down' ? 'text-action-text' : 'text-primary-text'),
+                        s.accent ? 'size-8' : 'size-6',
+                        isActive ? 'text-action-text' : s.stroke === 'mute' ? 'text-muted-foreground' : 'text-foreground',
                       )}
                     />
                   ) : (
-                    <span aria-hidden className={cn('size-1.5 rounded-full', isActive ? 'bg-primary-foreground' : 'bg-muted-foreground')} />
+                    <span aria-hidden className={cn('size-1 rounded-full', isActive ? 'bg-action' : 'bg-border-strong')} />
                   )}
                 </span>
-                <span className={cn('font-mono text-xs', s.onBeat ? 'font-semibold' : '', isActive ? 'text-primary-foreground' : s.onBeat ? 'text-foreground' : 'text-muted-foreground')}>
+                <span
+                  className={cn(
+                    'font-display leading-none',
+                    s.onBeat ? 'text-lg font-semibold' : 'text-sm',
+                    isActive ? 'text-action-text' : s.onBeat ? 'text-foreground' : 'text-muted-foreground',
+                  )}
+                >
                   {s.count}
                 </span>
+                {isActive && <span aria-hidden className="absolute inset-x-0 -bottom-px h-1 bg-action" />}
                 <span className="sr-only">{t(`learn.strokes.${s.stroke}`)}</span>
               </li>
             );
           })}
         </ol>
       )}
-      <p className="text-xs text-muted-foreground xl:hidden 2xl:block">{t('learn.rhythmHint')}</p>
-    </Card>
+      <p className="text-xs text-muted-foreground xl:hidden">{t('learn.rhythmHint')}</p>
+    </section>
   );
 }

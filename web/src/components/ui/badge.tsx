@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 // shadcn/ui — Badge
 const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold transition-colors duration-fast [&_svg]:size-3.5',
+  'inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 font-display text-xs font-semibold uppercase tracking-label transition-colors duration-fast [&_svg]:size-3.5',
   {
     variants: {
       variant: {
