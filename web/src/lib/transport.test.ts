@@ -106,9 +106,9 @@ describe('nextLoopState (touche L)', () => {
     expect(s).toEqual({ kind: 'on', a: 2, b: 6 });
     expect(nextLoopState(s, 3)).toEqual({ kind: 'off' });
   });
-  it('remet A et B dans l’ordre et ignore un B trop proche', () => {
+  it('remet A et B dans l’ordre ; un B trop proche annule', () => {
     expect(nextLoopState({ kind: 'armed', a: 8 }, 5)).toEqual({ kind: 'on', a: 5, b: 8 });
-    expect(nextLoopState({ kind: 'armed', a: 8 }, 8.1)).toEqual({ kind: 'armed', a: 8 });
+    expect(nextLoopState({ kind: 'armed', a: 8 }, 8.1)).toEqual({ kind: 'off' });
   });
 });
 

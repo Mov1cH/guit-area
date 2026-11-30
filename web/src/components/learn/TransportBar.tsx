@@ -132,7 +132,7 @@ export function LoopButton({ loop, onLoop }: { loop: LoopState; onLoop: () => vo
       className={cn('gap-1', loop.kind === 'armed' && 'data-[state=on]:bg-muted data-[state=on]:text-foreground')}
     >
       <Repeat aria-hidden />
-      <span className="font-mono text-xs">{loop.kind === 'off' ? 'A-B' : loop.kind === 'armed' ? 'A…' : 'A-B'}</span>
+      <span className="font-mono text-xs">A-B</span>
     </Toggle>
   );
 }
@@ -173,7 +173,7 @@ export function TransposeControl({ value, onChange, capo }: { value: number; onC
         <Button variant="ghost" size="icon" onClick={() => onChange(value - 1)} disabled={value <= TRANSPOSE_MIN} aria-label={t('learn.transposeDown')} title={`${t('learn.transposeDown')} (−)`}>
           <Minus aria-hidden />
         </Button>
-        <output className="w-14 text-center font-mono text-sm tabular" aria-live="polite" aria-label={t('learn.transposeValue', { n: value })}>
+        <output className="w-14 text-center font-mono text-sm tabular" aria-live="polite" aria-label={t('learn.transposeValue', { n: value > 0 ? `+${value}` : value })}>
           {value > 0 ? `+${value}` : value}
         </output>
         <Button variant="ghost" size="icon" onClick={() => onChange(value + 1)} disabled={value >= TRANSPOSE_MAX} aria-label={t('learn.transposeUp')} title={`${t('learn.transposeUp')} (+)`}>

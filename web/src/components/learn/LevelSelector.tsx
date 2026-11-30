@@ -24,7 +24,6 @@ export function LevelSelector({ value, onChange, className }: { value: LevelKey;
             value={k}
             data-testid={`level-${k}`}
             aria-keyshortcuts={String(i + 1)}
-            aria-label={t(`learn.levels.${k}`)}
             title={`${t(`learn.levelHint.${k}`)} (${i + 1})`}
             className="min-w-0 gap-1 px-1 text-xs md:px-3 md:text-sm"
           >

@@ -118,6 +118,7 @@ export const fr = {
     trackNames: { vocals: 'Voix', drums: 'Batterie', bass: 'Basse', guitar: 'Guitare', piano: 'Piano', other: 'Autres' },
     sections: { intro: 'Intro', verse: 'Couplet', chorus: 'Refrain', bridge: 'Pont', outro: 'Fin', section: 'Partie' },
     loopSection: 'Boucler : {section}',
+    loopSectionPrefix: 'Boucler :',
     level: 'Niveau',
     levels: { beginner: 'Débutant', easy: 'Facile', intermediate: 'Intermédiaire', advanced: 'Avancé' },
     levelsShort: { beginner: 'Débutant', easy: 'Facile', intermediate: 'Interm.', advanced: 'Avancé' },

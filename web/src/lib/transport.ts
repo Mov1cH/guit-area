@@ -169,7 +169,8 @@ export function nextLoopState(state: LoopState, position: number): LoopState {
     case 'off':
       return { kind: 'armed', a: position };
     case 'armed':
-      if (Math.abs(position - state.a) < MIN_LOOP_SEC) return state;
+      // B au même endroit que A (ex. deux appuis sur L à l'arrêt) : on annule.
+      if (Math.abs(position - state.a) < MIN_LOOP_SEC) return { kind: 'off' };
       return { kind: 'on', a: Math.min(state.a, position), b: Math.max(state.a, position) };
     case 'on':
       return { kind: 'off' };

@@ -50,14 +50,14 @@ export function ChordTimeline({ engine, chords, sections, onSeek, onEditChord, o
                 type="button"
                 onClick={() => onLoopSection(s)}
                 title={t('learn.loopSection', { section: name })}
-                aria-label={t('learn.loopSection', { section: `${name} ${formatTime(s.start)}` })}
                 className={cn(
                   'inline-flex min-h-touch shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors duration-fast hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   i === curSection ? 'border-primary-text text-foreground' : 'text-muted-foreground',
                 )}
               >
                 <Repeat className="size-3.5" aria-hidden />
-                {name}
+                <span className="sr-only">{t('learn.loopSectionPrefix')} </span>
+                {name}{' '}
                 <span className="font-mono font-normal">{formatTime(s.start)}</span>
               </button>
             );
@@ -74,7 +74,6 @@ export function ChordTimeline({ engine, chords, sections, onSeek, onEditChord, o
                 type="button"
                 onClick={() => (unsure ? onEditChord(i) : onSeek(c.start))}
                 aria-current={active ? 'true' : undefined}
-                aria-label={`${c.symbol === 'N' ? t('learn.noChord') : c.symbol}, ${formatTime(c.start)}${unsure ? ` — ${t('learn.uncertain')}` : ''}`}
                 title={unsure ? t('learn.uncertain') : undefined}
                 className={cn(
                   'flex h-btn-lg w-chord-cell flex-col items-start justify-center gap-1 rounded-md border px-3 text-left transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -82,7 +81,9 @@ export function ChordTimeline({ engine, chords, sections, onSeek, onEditChord, o
                 )}
               >
                 <span className={cn('font-semibold leading-none', unsure && 'underline-uncertain')}>{c.symbol === 'N' ? '—' : c.symbol}</span>
+                {c.symbol === 'N' && <span className="sr-only">{t('learn.noChord')}</span>}{' '}
                 <span className={cn('font-mono text-xs leading-none', active ? 'text-primary-foreground' : 'text-muted-foreground')}>{formatTime(c.start)}</span>
+                {unsure && <span className="sr-only"> — {t('learn.uncertain')}</span>}
               </button>
             </li>
           );
