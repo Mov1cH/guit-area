@@ -292,7 +292,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
   const arpPanel = advancedVisible ? (
     <ArpeggioPanel engine={engine} arpeggios={arpeggios} chords={view.chords} sections={doc.sections} tempo={doc.tempo} />
   ) : null;
-  const mixerPanel = <TrackMixer stems={stemNames} mixer={mixer} onChange={onMixer} status={audioText} className="h-full" />;
+  const mixerPanel = <TrackMixer stems={stemNames} mixer={mixer} onChange={onMixer} status={audioText} fullMix={doc.meta?.backends?.separation === 'none'} className="h-full" />;
   const timeline = (
     <ChordTimeline engine={engine} chords={view.chords} sections={doc.sections} onSeek={seek} onEditChord={editFromTimeline} onLoopSection={loopSection} />
   );

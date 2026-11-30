@@ -26,30 +26,53 @@ export class ApiError extends Error {
     public code: ErrorCode,
     public status = 0,
     detail?: string,
+    /** Code brut du moteur (`drm`, `too_long`…), si fourni. */
+    public engineCode?: string,
   ) {
     super(detail ?? code);
     this.name = 'ApiError';
   }
 }
 
-/** Traduit un message d'erreur du moteur (champ `error` d'un job ou `detail` HTTP) en code d'interface. */
+/** Codes d'erreur d'import renvoyés par le moteur (`{ detail, code }`, docs/analysis-schema.md). */
+const ENGINE_CODES: Record<string, ErrorCode> = {
+  too_large: 'tooBig',
+  too_long: 'tooLong',
+  drm: 'drm',
+  unsupported_format: 'badFormat',
+  unreadable: 'badFormat',
+  decode_failed: 'badFormat',
+};
+
+export function errorCodeFromEngine(code: string | null | undefined): ErrorCode | null {
+  return code ? (ENGINE_CODES[code] ?? null) : null;
+}
+
+/**
+ * Repli quand aucun `code` n'est fourni : le champ `error` d'un job ne contient que le message
+ * lisible (FR) du moteur. On reconnaît aussi les codes eux-mêmes s'ils apparaissent dans le texte.
+ */
 export function errorCodeFromMessage(msg: string | null | undefined): ErrorCode {
   const m = (msg ?? '').toLowerCase();
-  if (/drm|protect|encrypt|chiffr/.test(m)) return 'drm';
-  if (/too[_ -]?long|duration|durée|trop long/.test(m)) return 'tooLong';
-  if (/format|unsupported|codec|decode/.test(m)) return 'badFormat';
-  if (/too[_ -]?large|size|taille|413/.test(m)) return 'tooBig';
-  if (/consent|personal/.test(m)) return 'consent';
+  const fromCode = Object.keys(ENGINE_CODES).find((c) => m.includes(c));
+  if (fromCode) return ENGINE_CODES[fromCode];
+  if (/drm|chiffr|protég|protect|encrypt/.test(m)) return 'drm';
+  if (/trop long|too long|15 minutes|durée maximale/.test(m)) return 'tooLong';
+  if (/volumineux|too large|100 mo/.test(m)) return 'tooBig';
+  if (/format|codec|illisible|décodage|unsupported|decode/.test(m)) return 'badFormat';
+  if (/usage personnel|personal|consent/.test(m)) return 'consent';
   return 'generic';
 }
 
-export function errorCodeFromStatus(status: number, detail?: string): ErrorCode {
-  if (status === 400) return errorCodeFromMessage(detail) === 'generic' ? 'consent' : errorCodeFromMessage(detail);
+export function errorCodeFromStatus(status: number, detail?: string, code?: string | null): ErrorCode {
+  const known = errorCodeFromEngine(code);
+  if (known) return known;
+  const fromMsg = errorCodeFromMessage(detail);
+  if (status === 400) return fromMsg === 'generic' ? 'consent' : fromMsg;
   if (status === 404) return 'notFound';
-  if (status === 413) return 'tooBig';
-  if (status === 415) return errorCodeFromMessage(detail) === 'drm' ? 'drm' : 'badFormat';
-  if (status === 422) return errorCodeFromMessage(detail);
-  return 'generic';
+  if (status === 413) return fromMsg === 'tooLong' ? 'tooLong' : 'tooBig';
+  if (status === 415) return fromMsg === 'generic' ? 'badFormat' : fromMsg;
+  return fromMsg;
 }
 
 /** Vérification locale avant envoi (format + taille). */
@@ -69,13 +92,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (!res.ok) {
     let detail: string | undefined;
+    let code: string | undefined;
     try {
       const body = await res.json();
       detail = typeof body?.detail === 'string' ? body.detail : JSON.stringify(body?.detail ?? body);
+      code = typeof body?.code === 'string' ? body.code : undefined;
     } catch {
       /* corps vide */
     }
-    throw new ApiError(errorCodeFromStatus(res.status, detail), res.status, detail);
+    throw new ApiError(errorCodeFromStatus(res.status, detail, code), res.status, detail, code);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;

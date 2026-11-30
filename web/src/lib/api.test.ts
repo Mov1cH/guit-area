@@ -1,4 +1,4 @@
-import { ApiError, errorCodeFromMessage, errorCodeFromStatus, httpApi, validateAudioFile } from './api';
+import { ApiError, errorCodeFromEngine, errorCodeFromMessage, errorCodeFromStatus, httpApi, validateAudioFile } from './api';
 
 describe('validation et erreurs', () => {
   it('formats et taille', () => {
@@ -13,6 +13,22 @@ describe('validation et erreurs', () => {
     expect(errorCodeFromStatus(415)).toBe('badFormat');
     expect(errorCodeFromStatus(415, 'DRM protected file')).toBe('drm');
     expect(errorCodeFromStatus(404)).toBe('notFound');
+  });
+  it('codes d’erreur du moteur (prioritaires sur le statut)', () => {
+    expect(errorCodeFromEngine('drm')).toBe('drm');
+    expect(errorCodeFromEngine('too_long')).toBe('tooLong');
+    expect(errorCodeFromEngine('too_large')).toBe('tooBig');
+    expect(errorCodeFromEngine('unsupported_format')).toBe('badFormat');
+    expect(errorCodeFromEngine('decode_failed')).toBe('badFormat');
+    expect(errorCodeFromEngine('autre')).toBeNull();
+    expect(errorCodeFromStatus(413, 'Morceau trop long (15 minutes maximum).', 'too_long')).toBe('tooLong');
+    expect(errorCodeFromStatus(413, 'x')).toBe('tooBig');
+    expect(errorCodeFromStatus(415, 'Fichier protégé par DRM : import impossible.', 'drm')).toBe('drm');
+  });
+  it('messages d’erreur de job (FR du moteur)', () => {
+    expect(errorCodeFromMessage('Fichier protégé par DRM : import impossible.')).toBe('drm');
+    expect(errorCodeFromMessage('Morceau trop long (15 minutes maximum).')).toBe('tooLong');
+    expect(errorCodeFromMessage('Codec audio non pris en charge (wma).')).toBe('badFormat');
   });
   it('messages d’erreur de job', () => {
     expect(errorCodeFromMessage('drm_protected')).toBe('drm');
@@ -44,8 +60,8 @@ describe('httpApi', () => {
   it('traduit un 415 DRM', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ detail: 'DRM' }), { status: 415 }));
     await expect(httpApi.createJob(new File(['x'], 'a.m4a'), true)).rejects.toEqual(expect.any(ApiError));
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ detail: 'DRM' }), { status: 415 }));
-    await expect(httpApi.createJob(new File(['x'], 'a.m4a'), true)).rejects.toMatchObject({ code: 'drm', status: 415 });
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ detail: 'Flux chiffré', code: 'drm' }), { status: 415 }));
+    await expect(httpApi.createJob(new File(['x'], 'a.m4a'), true)).rejects.toMatchObject({ code: 'drm', status: 415, engineCode: 'drm' });
   });
 
   it('PATCH d’accord sur le hash', async () => {

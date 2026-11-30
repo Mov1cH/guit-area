@@ -48,8 +48,8 @@ const beginner: Level = {
     ['G', 'G-simple'], ['Em', 'Em'], ['C', 'C-simple'], ['D', 'D'],
   ]),
   rhythm: [
-    { sectionIndex: 0, subdivision: 16, pattern: 'D---D---D---D---', accents: [0], name: 'Noires' },
-    { sectionIndex: 1, subdivision: 16, pattern: 'D---D---D---D---', accents: [0], name: 'Noires' },
+    { sectionIndex: 0, subdivision: 8, pattern: 'D-D-D-D-', accents: [0], name: 'Noires' },
+    { sectionIndex: 1, subdivision: 8, pattern: 'D-D-D-D-', accents: [0], name: 'Noires' },
   ],
   arpeggios: [],
   warnings: ['very_simplified'],
@@ -64,8 +64,8 @@ const easy: Level = {
     ['G', 'G'], ['Bm7', 'Bm7'], ['C', 'C'], ['D', 'D'],
   ]),
   rhythm: [
-    { sectionIndex: 0, subdivision: 16, pattern: 'D---D---D-U-D-U-', accents: [0, 8], name: 'Noires puis croches' },
-    { sectionIndex: 1, subdivision: 16, pattern: 'D-U-D-U-D-U-D-U-', accents: [0, 8], name: 'Croches' },
+    { sectionIndex: 0, subdivision: 8, pattern: 'D-D-DUDU', accents: [0, 4], name: 'Noires puis croches' },
+    { sectionIndex: 1, subdivision: 8, pattern: 'DUDUDUDU', accents: [0, 4], name: 'Croches' },
   ],
   arpeggios: [arpeggio(0, ['p', 'i', 'm', 'i', 'p', 'i', 'm', 'i'])],
   warnings: [],
@@ -80,8 +80,8 @@ const intermediate: Level = {
     ['G', 'G'], ['Bm', 'Bm'], ['C', 'C'], ['D', 'D'],
   ]),
   rhythm: [
-    { sectionIndex: 0, subdivision: 16, pattern: 'D---D-U--UD-D-U-', accents: [0, 8], name: 'Pop folk' },
-    { sectionIndex: 1, subdivision: 16, pattern: 'D-U-D-U-D-U-D-U-', accents: [0, 4, 8, 12], name: 'Croches accentuées' },
+    { sectionIndex: 0, subdivision: 8, pattern: 'D-DU-UDU', accents: [0, 4], name: 'Pop folk' },
+    { sectionIndex: 1, subdivision: 8, pattern: 'DUDUDUDU', accents: [0, 2, 4, 6], name: 'Croches accentuées' },
   ],
   arpeggios: [arpeggio(0, ['p', 'i', 'm', 'a', 'p', 'i', 'm', 'a'])],
   warnings: [],
@@ -96,8 +96,8 @@ const advanced: Level = {
     ['G', 'G'], ['Bm', 'Bm'], ['C', 'C'], ['D', 'D'],
   ]),
   rhythm: [
-    { sectionIndex: 0, subdivision: 16, pattern: 'D---x-U--UD-x-U-', accents: [0, 8], name: 'Pop folk avec étouffés' },
-    { sectionIndex: 1, subdivision: 16, pattern: 'D-UxD-UxD-UxD-Ux', accents: [0, 4, 8, 12], name: 'Doubles croches' },
+    { sectionIndex: 0, subdivision: 8, pattern: 'D-Dx-UxU', accents: [0, 4], name: 'Pop folk avec étouffés' },
+    { sectionIndex: 1, subdivision: 16, pattern: 'D-DUx-DUD-DUx-DU', accents: [0, 4, 8, 12], name: 'Doubles croches' },
   ],
   arpeggios: [arpeggio(0, ['p', 'i', 'm', 'a', 'm', 'i', 'm', 'i']), arpeggio(1, ['p', 'i', 'm', 'a', 'p', 'a', 'm', 'i'])],
   warnings: [],

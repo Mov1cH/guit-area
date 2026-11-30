@@ -3,7 +3,7 @@ import type { AudioEngine } from '@/audio/engine';
 import type { ArpeggioNote, ChordShape, LevelArpeggio, Section, Tempo } from '@/lib/analysis';
 import { usePositionValue } from '@/hooks/useEngine';
 import { Card } from '@/components/ui/card';
-import { forSection, indexAt, sectionIndexAt, stepAt } from '@/lib/timeline';
+import { barAt, forSection, indexAt, sectionIndexAt, stepAt } from '@/lib/timeline';
 import type { ViewChord } from '@/lib/view';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -21,6 +21,27 @@ export function resolveArpeggioNote(n: ArpeggioNote, shape: ChordShape | null): 
   }
   const fret = shape.frets[6 - string];
   return { string, fret: fret >= 0 ? fret : null };
+}
+
+/**
+ * Notes à afficher pour la mesure en cours. Deux formes de données :
+ * - motif d'une mesure (steps < subdivision) : répété, recalé sur l'accord en cours ;
+ * - transcription de toute la section (steps sur plusieurs mesures, cas du moteur) :
+ *   on garde les cordes/cases fournies et on ne montre que la mesure `barInSection`.
+ */
+export function arpeggioBarNotes(
+  notes: ArpeggioNote[],
+  subdivision: number,
+  barInSection: number,
+  shape: ChordShape | null,
+): { step: number; string: number; fret: number | null; finger: ArpeggioNote['finger'] }[] {
+  const multiBar = notes.some((n) => n.step >= subdivision);
+  if (!multiBar) return notes.map((n) => ({ step: n.step, finger: n.finger, ...resolveArpeggioNote(n, shape) }));
+  if (barInSection < 0) return [];
+  const bar = barInSection;
+  return notes
+    .filter((n) => Math.floor(n.step / subdivision) === bar)
+    .map((n) => ({ step: n.step % subdivision, string: n.string, fret: n.fret >= 0 ? n.fret : null, finger: n.finger }));
 }
 
 const LINE_GAP = 16;
@@ -47,6 +68,14 @@ export function ArpeggioPanel({ engine, arpeggios, chords, sections, tempo, clas
   const sub = arp?.subdivision ?? 8;
   const selStep = useCallback((p: number) => stepAt(tempo, sub, p), [tempo, sub]);
   const active = usePositionValue(engine, selStep);
+  const sectionStart = sections[section]?.start ?? 0;
+  // Mesure 0 = premier premier-temps ≥ début de section (une anacrouse est ignorée), comme le moteur.
+  const firstBar = tempo.downbeats.find((d) => d >= sectionStart - 1e-6) ?? sectionStart;
+  const selBar = useCallback((p: number) => barAt(tempo, p).index - barAt(tempo, firstBar + 1e-3).index, [tempo, firstBar]);
+  const barInSection = usePositionValue(engine, selBar);
+  const barNotes = arp ? arpeggioBarNotes(arp.notes, sub, barInSection, shape) : [];
+  const fingerAt = new Map<number, string>();
+  for (const n of barNotes) if (!fingerAt.has(n.step)) fingerAt.set(n.step, n.finger);
 
   const width = LEFT + sub * COL + 8;
   const height = TOP + 5 * LINE_GAP + 34;
@@ -73,21 +102,25 @@ export function ArpeggioPanel({ engine, arpeggios, chords, sections, tempo, clas
                 <line x1={LEFT} x2={width - 8} y1={TOP + (s - 1) * LINE_GAP} y2={TOP + (s - 1) * LINE_GAP} className="stroke-muted-foreground" strokeWidth={1} />
               </g>
             ))}
-            {arp.notes.map((n, i) => {
-              const r = resolveArpeggioNote(n, shape);
+            {barNotes.map((n, i) => {
               const x = LEFT + n.step * COL + COL / 2;
-              const y = TOP + (r.string - 1) * LINE_GAP;
+              const y = TOP + (n.string - 1) * LINE_GAP;
               const on = n.step === active;
               return (
                 <g key={i}>
                   <rect x={x - 9} y={y - 8} width={18} height={16} rx={4} className={on ? 'fill-primary' : 'fill-card'} />
                   <text x={x} y={y + 4} textAnchor="middle" className={cn('font-mono', on ? 'fill-primary-foreground' : 'fill-foreground')} fontSize={12} fontWeight={600}>
-                    {r.fret ?? '×'}
-                  </text>
-                  <text x={x} y={TOP + 5 * LINE_GAP + 26} textAnchor="middle" className={cn('font-mono', on ? 'fill-primary-text' : 'fill-muted-foreground')} fontSize={13} fontWeight={on ? 700 : 400}>
-                    {n.finger}
+                    {n.fret ?? '×'}
                   </text>
                 </g>
+              );
+            })}
+            {[...fingerAt].map(([step, finger]) => {
+              const on = step === active;
+              return (
+                <text key={`f${step}`} x={LEFT + step * COL + COL / 2} y={TOP + 5 * LINE_GAP + 26} textAnchor="middle" className={cn('font-mono', on ? 'fill-primary-text' : 'fill-muted-foreground')} fontSize={13} fontWeight={on ? 700 : 400}>
+                  {finger}
+                </text>
               );
             })}
           </svg>
