@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "song": { "id": "sha256:demo", "title": "Démo — progression G D Em C", "durationSec": 20.0 },
+  "stems": [
+    { "name": "vocals", "url": "/api/songs/demo/stems/vocals" },
+    { "name": "drums", "url": "/api/songs/demo/stems/drums" },
+    { "name": "bass", "url": "/api/songs/demo/stems/bass" },
+    { "name": "guitar", "url": "/api/songs/demo/stems/guitar" },
+    { "name": "piano", "url": "/api/songs/demo/stems/piano" },
+    { "name": "other", "url": "/api/songs/demo/stems/other" }
+  ],
+  "tempo": { "bpm": 96, "timeSignature": "4/4",
+    "beats": [0.0,0.625,1.25,1.875,2.5,3.125,3.75,4.375,5.0,5.625,6.25,6.875,7.5,8.125,8.75,9.375,10.0,10.625,11.25,11.875,12.5,13.125,13.75,14.375,15.0,15.625,16.25,16.875,17.5,18.125,18.75,19.375],
+    "downbeats": [0.0,2.5,5.0,7.5,10.0,12.5,15.0,17.5] },
+  "key": { "tonic": "G", "mode": "major", "confidence": 0.81 },
+  "sections": [ { "label": "verse", "start": 0.0, "end": 10.0 }, { "label": "chorus", "start": 10.0, "end": 20.0 } ],
+  "chords": [
+    { "start": 0.0, "end": 2.5, "symbol": "G", "confidence": 0.92, "userEdited": false },
+    { "start": 2.5, "end": 5.0, "symbol": "D/F#", "confidence": 0.71, "userEdited": false },
+    { "start": 5.0, "end": 7.5, "symbol": "Em7", "confidence": 0.66, "userEdited": false },
+    { "start": 7.5, "end": 10.0, "symbol": "Cadd9", "confidence": 0.58, "userEdited": false },
+    { "start": 10.0, "end": 12.5, "symbol": "G", "confidence": 0.9, "userEdited": false },
+    { "start": 12.5, "end": 15.0, "symbol": "Bm", "confidence": 0.44, "userEdited": false },
+    { "start": 15.0, "end": 17.5, "symbol": "C", "confidence": 0.83, "userEdited": false },
+    { "start": 17.5, "end": 20.0, "symbol": "D", "confidence": 0.87, "userEdited": false }
+  ],
+  "rhythm": [
+    { "sectionIndex": 0, "subdivision": 8, "pattern": "D-DU-UDU", "accents": [0, 4] },
+    { "sectionIndex": 1, "subdivision": 16, "pattern": "D-DUD-DUD-DUD-DU", "accents": [0, 8] }
+  ],
+  "arpeggios": [ { "sectionIndex": 0, "pickingPattern": "p-i-m-a-m-i", "midiRef": "guitar.mid" } ],
+  "levels": {},
+  "meta": { "engineVersion": "0.1.0", "analysisSec": 0, "backends": { "separation": "fixture", "chords": "fixture" } }
+}

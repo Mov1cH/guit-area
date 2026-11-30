@@ -1,0 +1,32 @@
+/**
+ * English dictionary — structure ready, partially translated.
+ * Missing keys fall back to French (reference language).
+ */
+import type { Dictionary } from './fr';
+
+type DeepPartial<T> = { [K in keyof T]?: T[K] extends string ? string : DeepPartial<T[K]> };
+
+export const en: DeepPartial<Dictionary> = {
+  app: {
+    tagline: 'Learn to play your favourite songs, at your own pace.',
+    skipToContent: 'Skip to content',
+    themeDark: 'Switch to dark theme',
+    themeLight: 'Switch to light theme',
+    language: 'Language',
+    backHome: 'Back to home',
+  },
+  home: {
+    title: 'Which song do you want to learn?',
+    privacy: 'Your files stay on your computer: nothing is sent to the Internet.',
+    analyze: 'Analyse the song',
+    demo: 'Try the demo song',
+  },
+  learn: {
+    play: 'Play',
+    pause: 'Pause',
+    speed: 'Speed',
+    loop: 'A-B loop',
+    metronome: 'Metronome',
+    levels: { beginner: 'Beginner', easy: 'Easy', intermediate: 'Intermediate', advanced: 'Advanced' },
+  },
+};
