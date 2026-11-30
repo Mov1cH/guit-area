@@ -21,4 +21,5 @@ Interface (web/)
   Righteous (SIL OFL 1.1)
 - Outils de développement : TypeScript (Apache-2.0), Vitest (MIT), Testing Library (MIT),
   jsdom (MIT), ESLint (MIT), typescript-eslint (MIT), PostCSS & Autoprefixer (MIT)
+- Tests e2e (lot 4) : @playwright/test (Apache-2.0), @axe-core/playwright et axe-core (MPL-2.0)
 - Image Docker : nginx (BSD-2-Clause), Node.js (MIT) pour la construction
