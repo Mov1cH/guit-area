@@ -21,6 +21,10 @@ export async function isActive(el: Locator): Promise<boolean> {
       return true;
     }
     if (attr('aria-current') && attr('aria-current') !== 'false') return true;
+    // Lot 3 : boucle `data-loop-state=off|armed|on`, lecture `aria-label` Lire/Pause.
+    const loop = attr('data-loop-state');
+    if (loop !== null) return loop === 'on' || loop === 'armed';
+    if (attr('data-testid') === 'play-button' && /pause/i.test(attr('aria-label') ?? node.textContent ?? '')) return true;
     const state = attr('data-state');
     if (state === 'on' || state === 'active' || state === 'checked') return true;
     if (node instanceof HTMLInputElement && (node.type === 'radio' || node.type === 'checkbox')) return node.checked;

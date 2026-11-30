@@ -19,6 +19,6 @@ test('accueil à 375 px : pas de défilement horizontal', async ({ page }) => {
 
 test('apprendre (démo) à 375 px : pas de défilement horizontal', async ({ page }) => {
   await gotoLearnDemo(page);
-  await expect(tid(page, 'current-chord')).toBeVisible();
+  // < 768 px : panneaux en onglets (lot 3), on ne vérifie que l'absence de débordement.
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
 });

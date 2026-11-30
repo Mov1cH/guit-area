@@ -70,8 +70,8 @@ test.describe('Écran Apprendre (démo)', () => {
     await blurAll(page);
     await page.keyboard.press('Space');
     await expectActive(tid(page, 'play-button'));
-    // Démo : un accord toutes les 2,5 s à 100 % (jusqu'à ~5 s à 50 %).
-    await expect.poll(async () => (await current.innerText()).trim(), { timeout: 15_000 }).not.toBe(first);
+    // Démo : décompte d'une mesure (~4 temps) puis un accord toutes les 2,5 s à 100 % (~4 s à 60 %).
+    await expect.poll(async () => (await current.innerText()).trim(), { timeout: 20_000 }).not.toBe(first);
 
     await blurAll(page);
     await page.keyboard.press('Space');
