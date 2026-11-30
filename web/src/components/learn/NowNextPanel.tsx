@@ -43,16 +43,16 @@ export function NowNextPanel({ engine, chords, beats, editOpen, onEditOpenChange
   const upcoming = next >= 0 ? chords[next] : null;
   const label = (c: ViewChord | null) => (!c || c.symbol === 'N' ? t('learn.noChord') : c.symbol);
   const display = (c: ViewChord | null) =>
-    !c || c.symbol === 'N' ? <span className="text-h2 text-muted-foreground">{t('learn.noChord')}</span> : c.symbol;
+    !c || c.symbol === 'N' ? <span className="font-display text-h1 font-semibold uppercase text-muted-foreground">{t('learn.noChord')}</span> : c.symbol;
   const uncertain = current ? isUncertain(current) : false;
   const targetIndex = editOpen ? editIndex : cur >= 0 ? cur : Math.max(0, next);
   const target = chords[targetIndex];
 
   return (
-    <Card className={cn('flex min-h-0 flex-col gap-4 p-4', className)} aria-label={t('learn.chords')}>
+    <Card className={cn('flex min-h-0 flex-col gap-4 p-5', className)} aria-label={t('learn.chords')}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-col">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('learn.now')}</span>
+          <span className="label-caps text-muted-foreground">{t('learn.now')}</span>
           <ChordEditor
             open={editOpen}
             onOpenChange={(o) => onEditOpenChange(o, targetIndex)}
@@ -66,14 +66,14 @@ export function NowNextPanel({ engine, chords, beats, editOpen, onEditOpenChange
                   type="button"
                   data-testid="current-chord"
                   onClick={() => onEditOpenChange(true, cur)}
-                  className="whitespace-nowrap rounded-md text-left font-sans text-chord-current underline-uncertain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring 2xl:text-chord-hero"
+                  className="whitespace-nowrap rounded-md text-left font-display text-chord-current underline-uncertain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring 2xl:text-chord-hero"
                   title={t('learn.uncertain')}
                   aria-label={`${label(current)} — ${t('learn.uncertain')}`}
                 >
                   {display(current)}
                 </button>
               ) : (
-                <span data-testid="current-chord" className="whitespace-nowrap text-chord-current 2xl:text-chord-hero">
+                <span data-testid="current-chord" className="whitespace-nowrap font-display text-chord-current 2xl:text-chord-hero">
                   {display(current)}
                 </span>
               )}
@@ -96,12 +96,12 @@ export function NowNextPanel({ engine, chords, beats, editOpen, onEditOpenChange
         </div>
 
         <div className="flex shrink-0 flex-col items-end text-right">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('learn.next')}</span>
-          <span data-testid="next-chord" className={cn('whitespace-nowrap text-chord-next text-foreground', upcoming && isUncertain(upcoming) && 'underline-uncertain')}>
+          <span className="label-caps text-muted-foreground">{t('learn.next')}</span>
+          <span data-testid="next-chord" className={cn('whitespace-nowrap font-display text-chord-next text-foreground', upcoming && isUncertain(upcoming) && 'underline-uncertain')}>
             {upcoming ? label(upcoming) : '—'}
           </span>
           {upcoming && countdown > 0 && (
-            <span className="font-mono text-sm text-primary-text tabular">
+            <span className="font-display text-base font-medium uppercase tracking-label text-primary-text tabular">
               {countdown === 1 ? t('learn.inBeatsOne') : t('learn.inBeats', { n: countdown })}
             </span>
           )}
@@ -119,7 +119,7 @@ export function NowNextPanel({ engine, chords, beats, editOpen, onEditOpenChange
               <ChordDiagram
                 shape={shown?.shape ?? null}
                 symbol={shown?.symbol ?? ''}
-                className="w-40 md:w-48 xl:h-full xl:max-h-80 xl:w-auto"
+                className="w-44 md:w-56 xl:h-full xl:max-h-96 xl:w-auto"
               />
             </>
           );

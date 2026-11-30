@@ -50,6 +50,10 @@ const TEXT: [string, string][] = [
   ['--color-destructive-text', '--color-card'],
   ['--color-destructive-foreground', '--color-destructive'],
   ['--color-popover-foreground', '--color-popover'],
+  ['--color-action-text', '--color-background'],
+  ['--color-primary-text', '--color-muted'],
+  ['--color-finger-foreground', '--color-finger'],
+  ['--color-nut', '--color-fretboard'],
 ];
 const NON_TEXT: [string, string][] = [
   ['--color-track-vocals', '--color-card'],
@@ -64,6 +68,11 @@ const NON_TEXT: [string, string][] = [
   ['--color-border-strong', '--color-card'],
   ['--color-warning', '--color-card'],
   ['--color-action', '--color-card'],
+  ['--color-action', '--color-background'],
+  ['--color-string', '--color-fretboard'],
+  ['--color-fret', '--color-fretboard'],
+  ['--color-finger', '--color-fretboard'],
+  ['--color-border-strong', '--color-background'],
 ];
 
 describe.each([

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, ListMusic } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { api } from '@/lib/api';
 import { songHash, type SongSummary } from '@/lib/analysis';
 import { formatTime } from '@/lib/transport';
@@ -24,29 +24,30 @@ export function RecentSongs() {
 
   return (
     <section aria-labelledby="recent-title" className="flex flex-col gap-3">
-      <h2 id="recent-title" className="flex items-center gap-2 text-h3">
-        <ListMusic className="size-5 text-primary-text" aria-hidden />
+      <h2 id="recent-title" className="label-caps text-muted-foreground">
         {t('home.recentTitle')}
       </h2>
       {error && <p className="text-sm text-muted-foreground">{t('home.recentError')}</p>}
       {!error && songs === null && <div className="h-btn-lg animate-pulse rounded-lg bg-muted" aria-hidden />}
       {songs && songs.length === 0 && <p className="text-sm text-muted-foreground">{t('home.recentEmpty')}</p>}
       {songs && songs.length > 0 && (
-        <ul className="flex flex-col gap-2">
-          {songs.slice(0, 8).map((s) => (
+        <ul className="flex flex-col border-t">
+          {songs.slice(0, 8).map((s, i) => (
             <li key={s.id}>
               <Link
                 to={`/learn/${songHash(s.id)}`}
-                className="flex min-h-touch items-center gap-3 rounded-lg border bg-card px-4 py-3 transition-colors duration-fast hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group flex min-h-touch items-center gap-4 border-b px-2 py-3 transition-colors duration-fast hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">{s.title}</span>
-                  <span className="block font-mono text-xs text-muted-foreground">
-                    {formatTime(s.durationSec)} · {new Date(s.createdAt).toLocaleDateString(locale === 'fr' ? 'fr-FR' : 'en-GB')}
-                  </span>
+                <span className="w-8 font-mono text-sm text-muted-foreground tabular" aria-hidden>
+                  {String(i + 1).padStart(2, '0')}
                 </span>
+                <span className="min-w-0 flex-1 truncate font-display text-h3 font-semibold">{s.title}</span>
+                <span className="hidden text-sm text-muted-foreground md:block">
+                  {new Date(s.createdAt).toLocaleDateString(locale === 'fr' ? 'fr-FR' : 'en-GB')}
+                </span>
+                <span className="w-12 text-right font-mono text-sm text-muted-foreground tabular">{formatTime(s.durationSec)}</span>
                 <span className="sr-only">{t('home.open')}</span>
-                <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+                <ChevronRight className="size-5 text-muted-foreground transition-transform duration-fast group-hover:translate-x-0.5" aria-hidden />
               </Link>
             </li>
           ))}

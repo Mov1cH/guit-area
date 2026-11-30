@@ -292,7 +292,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
   const arpPanel = advancedVisible ? (
     <ArpeggioPanel engine={engine} arpeggios={arpeggios} chords={view.chords} sections={doc.sections} tempo={doc.tempo} />
   ) : null;
-  const mixerPanel = <TrackMixer stems={stemNames} mixer={mixer} onChange={onMixer} status={audioText} fullMix={doc.meta?.backends?.separation === 'none'} className="h-full" />;
+  const mixerPanel = <TrackMixer stems={stemNames} mixer={mixer} onChange={onMixer} status={audioText} fullMix={doc.meta?.backends?.separation === 'none'} />;
   const timeline = (
     <ChordTimeline engine={engine} chords={view.chords} sections={doc.sections} onSeek={seek} onEditChord={editFromTimeline} onLoopSection={loopSection} />
   );
@@ -320,10 +320,10 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
       <ChordAnnouncer engine={engine} chords={view.chords} enabled={announce} />
 
       {/* En-tête du morceau */}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 pt-3 lg:px-6">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b px-4 pb-3 pt-4 lg:px-6">
         <div className="min-w-0 flex-1 basis-60">
-          <h1 className="truncate text-h3">{doc.song.title}</h1>
-          <p className="font-mono text-sm text-muted-foreground">
+          <h1 className="truncate font-display text-h2 font-semibold md:text-h1">{doc.song.title}</h1>
+          <p className="font-mono text-sm text-primary-text">
             <span className="sr-only">{t('learn.key')} </span>
             {doc.key.tonic} {doc.key.mode === 'major' ? t('learn.keyMajor') : t('learn.keyMinor')} · {Math.round(doc.tempo.bpm)} {t('learn.bpm')} ·{' '}
             {doc.tempo.timeSignature}
@@ -339,7 +339,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
       </div>
 
       {(warnings.length > 0 || !view.level || levelKey === 'beginner') && (
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-2 text-sm text-muted-foreground lg:px-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-3 text-sm text-muted-foreground lg:px-6">
           {!view.level && (
             <span className="flex items-center gap-2">
               <Info className="size-4 shrink-0 text-primary-text" aria-hidden />
@@ -365,13 +365,13 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
 
       {isMd ? (
         <>
-          <div className="grid min-h-0 flex-1 gap-3 px-4 py-3 md:grid-cols-2 lg:px-6 xl:grid-cols-learn xl:grid-rows-fill">
+          <div className="grid min-h-0 flex-1 gap-x-8 gap-y-4 px-4 py-4 md:grid-cols-2 lg:px-6 xl:grid-cols-learn xl:grid-rows-fill">
             <div className="min-h-0">{nowNext}</div>
-            <div className="flex min-h-0 flex-col gap-3 xl:overflow-y-auto">
+            <div className="flex min-h-0 flex-col divide-y xl:overflow-y-auto [&>*:first-child]:pt-0 [&>*]:py-3">
               {rhythmPanel}
               {arpPanel}
+              {mixerPanel}
             </div>
-            <div className="min-h-0 md:col-span-2 xl:col-span-1">{mixerPanel}</div>
           </div>
           <div className="px-4 pb-2 lg:px-6">{timeline}</div>
           <div className="sticky bottom-0 z-30">

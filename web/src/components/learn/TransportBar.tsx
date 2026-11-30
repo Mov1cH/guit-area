@@ -55,7 +55,7 @@ function SeekBar({ engine, duration, onSeek, loop }: { engine: AudioEngine; dura
           onValueChange={([v]) => onSeek(v)}
           thumbLabel={t('learn.position')}
           aria-label={t('learn.position')}
-          rangeClassName="bg-action"
+          rangeClassName="bg-foreground"
         />
       </div>
       <span className="w-10 font-mono text-xs text-muted-foreground tabular">{formatTime(duration)}</span>
@@ -69,7 +69,7 @@ function CountInBadge({ engine, beatSec }: { engine: AudioEngine; beatSec: numbe
   const n = usePositionValue(engine, sel);
   if (n <= 0) return null;
   return (
-    <span role="status" className="rounded-md bg-primary px-2 py-1 font-mono text-sm font-semibold text-primary-foreground">
+    <span role="status" className="rounded-sm bg-primary px-2 py-1 font-display text-base font-semibold uppercase tracking-label text-primary-foreground">
       {t('learn.countInRunning', { n })}
     </span>
   );
@@ -97,7 +97,7 @@ export function SpeedControl({ rate, onRate, className }: { rate: number; onRate
   const pct = Math.round(rate * 100);
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <span className="text-xs font-semibold text-muted-foreground">{t('learn.speed')}</span>
+      <span className="label-caps text-muted-foreground">{t('learn.speed')}</span>
       <Slider
         data-testid="speed-control"
         value={[pct]}
@@ -107,9 +107,9 @@ export function SpeedControl({ rate, onRate, className }: { rate: number; onRate
         onValueChange={([v]) => onRate(v / 100)}
         thumbLabel={t('learn.speed')}
         aria-label={t('learn.speed')}
-        className="w-24 xl:w-32"
+        className="min-w-16 flex-1 md:w-24 md:flex-none xl:w-32"
       />
-      <span className="w-12 whitespace-nowrap font-mono text-sm tabular" aria-hidden>
+      <span className="w-14 whitespace-nowrap font-mono text-base font-semibold tabular" aria-hidden>
         {t('learn.speedValue', { pct })}
       </span>
     </div>
@@ -132,7 +132,7 @@ export function LoopButton({ loop, onLoop }: { loop: LoopState; onLoop: () => vo
       className={cn('gap-1', loop.kind === 'armed' && 'data-[state=on]:bg-muted data-[state=on]:text-foreground')}
     >
       <Repeat aria-hidden />
-      <span className="font-mono text-xs">A-B</span>
+      <span className="font-display text-sm font-semibold">A-B</span>
     </Toggle>
   );
 }
@@ -158,7 +158,7 @@ export function CountInSwitch({ on, onChange }: { on: boolean; onChange: (v: boo
   return (
     <div className="flex min-h-touch items-center gap-2">
       <Switch id="count-in" checked={on} onCheckedChange={onChange} />
-      <Label htmlFor="count-in" className="text-xs font-semibold text-muted-foreground">
+      <Label htmlFor="count-in" className="label-caps text-muted-foreground">
         {t('learn.countIn')}
       </Label>
     </div>
@@ -169,7 +169,7 @@ export function TransposeControl({ value, onChange, capo }: { value: number; onC
   const { t } = useI18n();
   return (
     <div className="flex items-center gap-2">
-      <div data-testid="transpose-control" role="group" aria-label={t('learn.transpose')} className="flex items-center rounded-md border">
+      <div data-testid="transpose-control" role="group" aria-label={t('learn.transpose')} className="flex items-center rounded-md border border-border-strong">
         <Button variant="ghost" size="icon" onClick={() => onChange(value - 1)} disabled={value <= TRANSPOSE_MIN} aria-label={t('learn.transposeDown')} title={`${t('learn.transposeDown')} (−)`}>
           <Minus aria-hidden />
         </Button>
@@ -203,16 +203,20 @@ export function CapoIndicator({ capo }: { capo: number }) {
 export function TransportBar(p: TransportProps & { compact?: boolean; extra?: ReactNode }) {
   const { t } = useI18n();
   return (
-    <section aria-label={t('learn.controls')} className="flex flex-col gap-1 border-t bg-card px-4 py-2 lg:px-6">
+    <section aria-label={t('learn.controls')} className="relative flex flex-col gap-1 border-t border-border-strong bg-card px-4 py-2 lg:px-6">
       <SeekBar engine={p.engine} duration={p.duration} onSeek={p.onSeek} loop={p.loop} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <Button variant="ghost" size="icon" onClick={p.onRestart} aria-label={t('learn.restart')} title={`${t('learn.restart')} (0)`}>
-          <SkipBack aria-hidden />
-        </Button>
+        {!p.compact && (
+          <Button variant="ghost" size="icon" onClick={p.onRestart} aria-label={t('learn.restart')} title={`${t('learn.restart')} (0)`}>
+            <SkipBack aria-hidden />
+          </Button>
+        )}
         <PlayButton playing={p.playing} onToggle={p.onTogglePlay} />
         <LoopButton loop={p.loop} onLoop={p.onLoop} />
         <MetronomeButton on={p.metronome} onChange={p.onMetronome} />
-        <CountInBadge engine={p.engine} beatSec={p.beatSec} />
+        <span className={cn(p.compact && 'pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2')}>
+          <CountInBadge engine={p.engine} beatSec={p.beatSec} />
+        </span>
         {p.compact ? (
           <SpeedControl rate={p.rate} onRate={p.onRate} className="min-w-0 flex-1 [&>span:first-child]:sr-only" />
         ) : (

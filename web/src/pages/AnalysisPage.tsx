@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Check, CircleExclamationPoint, LoaderCircle, X } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { FretboardBand } from '@/components/brand/FretboardBand';
 import { Progress } from '@/components/ui/progress';
 import { api, ApiError, errorCodeFromMessage, type ErrorCode } from '@/lib/api';
 import { JOB_STEPS, songHash, type Job } from '@/lib/analysis';
@@ -72,12 +72,12 @@ export function AnalysisPage() {
   const done = job?.status === 'done';
 
   return (
-    <main id="main" className="mx-auto flex w-full max-w-content flex-1 flex-col items-center px-4 py-8 lg:py-12">
-      <Card className="w-full max-w-2xl" data-testid="analysis-progress">
-        <CardContent className="flex flex-col gap-6 p-4 md:p-6">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-h2">{t('analysis.title')}</h1>
-            <p className="text-muted-foreground">{done ? t('analysis.done') : t('analysis.subtitle')}</p>
+    <main id="main" className="mx-auto w-full max-w-content flex-1 px-4 lg:px-6">
+      <div data-testid="analysis-progress" className="grid gap-10 py-10 lg:grid-cols-12 lg:gap-16 lg:py-16">
+        <section className="flex flex-col gap-8 lg:col-span-7">
+          <div className="flex flex-col gap-3">
+            <h1 className="display-tight text-display font-bold uppercase">{t('analysis.title')}</h1>
+            <p className="max-w-prose text-lg text-muted-foreground">{done ? t('analysis.done') : t('analysis.subtitle')}</p>
           </div>
 
           {error ? (
@@ -92,44 +92,23 @@ export function AnalysisPage() {
               </AlertDescription>
             </Alert>
           ) : (
-            <div className="flex flex-col gap-2">
-              <div className="flex items-baseline justify-between gap-4">
-                <span className="font-semibold">{t('analysis.overall')}</span>
-                <span className="font-mono text-h3 tabular">{pct} %</span>
+            <div className="flex flex-col gap-4">
+              <div className="flex items-end justify-between gap-4">
+                <span className="label-caps text-muted-foreground">{t('analysis.overall')}</span>
+                <span className="display-tight text-display-xl font-bold tabular" aria-hidden>
+                  {pct}
+                  <span className="text-h1 text-muted-foreground"> %</span>
+                </span>
               </div>
-              <Progress value={pct} aria-label={t('analysis.overall')} aria-valuetext={`${pct} %`} />
+              <div className="overflow-hidden rounded-md">
+                <FretboardBand progress={pct} className="h-16" />
+              </div>
+              <Progress value={pct} className="sr-only" aria-label={t('analysis.overall')} aria-valuetext={`${pct} %`} />
               <p className="text-sm text-muted-foreground" aria-live="polite">
                 {job?.etaSec != null && !done ? t('analysis.remaining', { time: formatEta(job.etaSec) }) : !done ? t('analysis.remainingUnknown') : ''}
               </p>
             </div>
           )}
-
-          <ol className="flex flex-col gap-3" aria-label={t('analysis.title')}>
-            {steps.map((s) => {
-              const status = s.status as keyof typeof statusIcon;
-              const stepPct = Math.round(s.progress * 100);
-              return (
-                <li key={s.name} className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1">
-                  <span className={cn('flex size-6 items-center justify-center', status === 'done' ? 'text-action-text' : status === 'error' ? 'text-destructive-text' : 'text-muted-foreground')}>
-                    {statusIcon[status] ?? statusIcon.pending}
-                  </span>
-                  <span className={cn('text-sm', status === 'running' ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
-                    {t(`analysis.steps.${s.name}`)}
-                  </span>
-                  <span className="font-mono text-xs text-muted-foreground tabular">
-                    <span className="sr-only">{t(`analysis.stepStatus.${status}`)} </span>
-                    {stepPct} %
-                  </span>
-                  <Progress
-                    value={stepPct}
-                    className="col-start-2 col-end-4 h-1"
-                    indicatorClassName={status === 'done' ? 'bg-action' : 'bg-primary-text'}
-                    aria-label={t(`analysis.steps.${s.name}`)}
-                  />
-                </li>
-              );
-            })}
-          </ol>
 
           {!error && !done && (
             <Button data-testid="analysis-cancel" variant="outline" onClick={cancel} disabled={cancelling} className="self-start">
@@ -137,15 +116,45 @@ export function AnalysisPage() {
               {t('analysis.cancel')}
             </Button>
           )}
-        </CardContent>
-      </Card>
+        </section>
+
+        <ol className="flex flex-col border-t lg:col-span-5" aria-label={t('analysis.title')}>
+          {steps.map((s, i) => {
+            const status = s.status as keyof typeof statusIcon;
+            const stepPct = Math.round(s.progress * 100);
+            const running = status === 'running';
+            return (
+              <li key={s.name} className={cn('relative grid grid-cols-[auto_auto_1fr_auto] items-center gap-x-3 border-b px-2 py-3', running && 'bg-card')}>
+                <span className="w-6 font-mono text-xs text-muted-foreground tabular" aria-hidden>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className={cn('flex size-6 items-center justify-center', status === 'done' ? 'text-foreground' : status === 'error' ? 'text-destructive-text' : 'text-muted-foreground')}>
+                  {statusIcon[status] ?? statusIcon.pending}
+                </span>
+                <span className={cn('font-display text-lg font-semibold uppercase tracking-label', running || status === 'done' ? 'text-foreground' : 'text-muted-foreground')}>
+                  {t(`analysis.steps.${s.name}`)}
+                </span>
+                <span className="font-mono text-sm text-muted-foreground tabular">
+                  <span className="sr-only">{t(`analysis.stepStatus.${status}`)} </span>
+                  {stepPct} %
+                </span>
+                {running && (
+                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-muted">
+                    <span className="block h-full bg-action transition-all duration-slow" style={{ width: `${stepPct}%` }} />
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
     </main>
   );
 }
 
 const statusIcon = {
   pending: <span className="size-2 rounded-full bg-muted-foreground" />,
-  running: <LoaderCircle className="size-5 animate-spin text-primary-text" />,
+  running: <LoaderCircle className="size-5 animate-spin text-action-text" />,
   done: <Check className="size-5" />,
   error: <CircleExclamationPoint className="size-5" />,
   skipped: <span className="size-2 rounded-full bg-muted" />,

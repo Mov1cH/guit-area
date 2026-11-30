@@ -13,7 +13,75 @@
 
 ---
 
-## Ajustements Guit Area (prévalent sur la génération ci-dessous)
+## Refonte v2 « ampli vintage » (fait foi ; prévaut sur tout ce qui suit)
+
+**Pourquoi.** Retour du porteur sur la v1 : « horrible, ça fait trop IA ». Diagnostic : bleu nuit + indigo
+`#4338CA` + vert néon est la palette la plus vue des gabarits générés (c'est mot pour mot le résultat
+« Music Streaming » de la base) ; tout était dans des cartes à bordure 1 px identiques ; typo sans caractère
+(Plus Jakarta partout) ; vides énormes et contrôles au poids égal. La décision D3 (palette) est donc rouverte et tranchée ici.
+
+**Recherches (ui-ux-pro-max).** `--domain style "vintage analog warm editorial"` → *Vintage Analog* (crème, sépia,
+chaleur) + *Editorial Grid / Magazine* (hiérarchie typographique, filets) ; `--domain color "warm dark amber music"`
+→ profil *Music Instrument Learning* (rouge musical + ambre chaud) ; `--domain typography "condensed grotesque editorial bold"`
+→ *Barlow Condensed* pour les titres d'impact. Aucun résultat pour « music instrument tactile » : la direction
+« touche de guitare » vient du cadrage, pas de la base.
+
+**Direction.** Studio, façade d'ampli et partition. Fond charbon chaud, texte crème, **une seule couleur vive : l'ambre
+« voyant d'ampli »** (action principale, tête de lecture, état allumé : métronome, annonce, boucle) ; laiton pour les
+accents textuels ; palissandre/nickel/nacre réservés au motif de la touche. Aucune teinte bleue ni violette en dehors des pistes.
+
+| Rôle (token sémantique) | Sombre « studio » (défaut) | Clair « papier » |
+|---|---|---|
+| Fond `--color-background` | `#141110` charbon | `#F4EDE1` papier |
+| Surface `--color-card` | `#1C1816` | `#FBF7F0` |
+| Texte | `#F2E8D5` crème | `#221C17` encre |
+| Secondaire | `#B3A58F` sable | `#5F5347` |
+| Filet / bordure forte | `#3A322C` / `#8C7C68` | `#DCCFBA` / `#7A6A57` |
+| Sélection `--color-primary` | crème imprimée `#F2E8D5` sur charbon | encre `#221C17` sur papier |
+| Accent texte `--color-primary-text` | laiton `#D9BD85` | `#7A5410` |
+| **Action `--color-action`** | **ambre `#F2A33A`** (texte `#1A1208`) | **`#A85A05`** (texte blanc) |
+| Incertitude `--color-warning` | sarcelle `#7CC2B9` (pointillés) | `#2D6E67` |
+| Erreur (texte) | `#F08A7B` | `#9C1F19` |
+| Touche | palissandre `#3B2619`, frettes nickel `#A39782`, cordes `#D8CCB7`, sillet/doigts nacre `#EFE4CF` | idem (le bois reste du bois) |
+
+Contrastes vérifiés automatiquement (`web/src/styles/contrast.test.ts`, 70 cas dont doigts sur nacre, cordes et frettes sur palissandre).
+
+**Typographie.** *Barlow Condensed* 500-700 (titres, noms d'accords, étiquettes en capitales espacées `.label-caps`,
+boutons) + *Instrument Sans* 400-600 (texte d'interface) ; *JetBrains Mono* seulement pour tablatures, BPM, temps et
+pourcentages. Toutes OFL 1.1, auto-hébergées (@fontsource). Accord en cours 80 px (128 px dès 1440), suivant 40 px.
+Plus Jakarta Sans et Righteous sont retirées.
+
+**Moins de cadres.** Séparation par l'espace, des filets fins (`border-b`, `divide-y`) et deux niveaux de fond ; une
+seule « carte » sur l'écran Apprendre (l'accord en cours, le héros). Rayons réduits (2-8 px). Pas d'icône décorative
+collée à chaque libellé : les icônes restent pour les commandes.
+
+**Motifs.** La touche de guitare est le motif de la marque : diagramme d'accord en palissandre (sillet en os, frettes
+nickel, cordes filées plus épaisses dans les graves, repères nacrés, noms des cordes), bande de touche (`FretboardBand`,
+espacement réel des frettes) en tête du formulaire d'accueil et comme barre de progression de l'analyse (curseur ambre
+qui remonte le manche). Grille d'accords = partition qui défile (barres de mesure, accord en cours en ambre). Rythmique =
+bande de lecture (filets de temps, tête de lecture ambre), plus de tuiles. Analyse = liste façon pochette de disque (01, 02…).
+
+**Écrans.** Accueil : titre éditorial en capitales condensées (« Apporte ton morceau. / On le joue ensemble. »),
+formulaire intégré sans pointillés, « Comment ça se passe » en trois colonnes séparées par des filets (pas de cartes 1-2-3),
+morceaux en cours en liste numérotée. Apprendre ≥ 1280 px : deux colonnes (accord + touche | rythmique, arpèges, pistes
+séparés par des filets) : plus de colonne Pistes vide. Mobile : onglets soulignés, lecteur compact (vitesse pleine largeur,
+décompte flottant au-dessus du lecteur).
+
+**Voix (brand).** Un prof de guitare, pas une appli : « On relève les accords », « Accorde ta guitare pendant ce temps »,
+« Commence lentement : la vitesse viendra toute seule ». Bouton principal : « Relever les accords ».
+
+**Logo (design).** Case de diagramme d'accord crème (sillet épais, 4 cordes, 3 frettes) avec un seul doigt posé en
+ambre, le voyant allumé ; mot-symbole GUIT AREA en Barlow Condensed 700 capitales. Fichiers : `brand/logo-mark.svg`,
+`brand/logo-full.svg`, `web/public/favicon.svg`. Pas de générateur d'images IA (aucune clé configurée) : SVG dessiné à la main.
+
+**Check-list Pre-Delivery (v2).** Contrastes des deux thèmes testés ; 375 px sans défilement horizontal (e2e) ; cibles ≥ 44 px ;
+focus visible (anneau crème/encre) ; mouvement réduit inchangé ; icônes Lucide uniquement, aucun emoji ; aucune valeur brute
+(`validate-tokens` : 0 violation) ; axe sans violation sérieuse ; data-testid inchangés. Limite connue : à 1440×900 en niveau
+Avancé avec 6 pistes, la colonne de droite défile pour atteindre les dernières pistes.
+
+> La section ci-dessous (v1) reste pour l'historique ; ses couleurs, typos et logo sont **remplacés** par la v2.
+
+## Ajustements Guit Area v1 (historique, remplacé par la Refonte v2)
 
 Généré par `ui-ux-pro-max --design-system "music audio player creative tool"`, puis ajusté au cadrage
 (outil **pédagogique**, pas une page marketing). En cas de conflit, cette section fait foi.

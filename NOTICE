@@ -18,8 +18,8 @@ Interface (web/)
 - Lucide / lucide-react (ISC), Tone.js (MIT)
 - alphaTab (MPL-2.0), SVGuitar (MIT) — prévus hors MVP, non utilisés pour l'instant
   (tablature et diagrammes : SVG maison)
-- Polices auto-hébergées via @fontsource (paquets MIT) : Plus Jakarta Sans, JetBrains Mono,
-  Righteous (SIL OFL 1.1)
+- Polices auto-hébergées via @fontsource (paquets MIT) : Instrument Sans, Barlow Condensed,
+  JetBrains Mono (SIL OFL 1.1)
 - Outils de développement : TypeScript (Apache-2.0), Vitest (MIT), Testing Library (MIT),
   jsdom (MIT), ESLint (MIT), typescript-eslint (MIT), PostCSS & Autoprefixer (MIT)
 - Tests e2e (lot 4) : @playwright/test (Apache-2.0), @axe-core/playwright et axe-core (MPL-2.0)

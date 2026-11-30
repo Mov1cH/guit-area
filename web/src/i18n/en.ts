@@ -16,9 +16,12 @@ export const en: DeepPartial<Dictionary> = {
     backHome: 'Back to home',
   },
   home: {
-    title: 'Which song do you want to learn?',
+    title: 'Bring your song. We’ll play it together.',
+    titleLead: 'Bring your song.',
+    titleTail: 'We’ll play it together.',
+    eyebrow: 'Guitar, one song at a time',
     privacy: 'Your files stay on your computer: nothing is sent to the Internet.',
-    analyze: 'Analyse the song',
+    analyze: 'Work out the chords',
     demo: 'Try the demo song',
   },
   learn: {
