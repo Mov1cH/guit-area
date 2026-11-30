@@ -1,0 +1,2 @@
+# Le .gitignore racine ignore les répertoires data/ (audio) ; ici data/ ne contient que des JSON versionnés.
+!data/
