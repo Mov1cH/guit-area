@@ -46,3 +46,26 @@ describe('buildLevelView', () => {
     expect(isUncertain({ confidence: 0.3, userEdited: true })).toBe(false);
   });
 });
+
+import { arpeggioBarNotes } from '@/components/learn/ArpeggioPanel';
+describe('arpeggioBarNotes', () => {
+  const shapeG = { name: 'G', frets: [3, 2, 0, 0, 0, 3] as [number, number, number, number, number, number], fingers: [2, 1, 0, 0, 0, 3] as [number, number, number, number, number, number], barre: null, difficulty: 2 };
+  it('motif d’une mesure : recalé sur l’accord (pouce sur la basse)', () => {
+    const out = arpeggioBarNotes([{ step: 0, string: 4, fret: 0, finger: 'p' }, { step: 1, string: 1, fret: 0, finger: 'a' }], 8, 3, shapeG);
+    expect(out).toEqual([
+      { step: 0, string: 6, fret: 3, finger: 'p' },
+      { step: 1, string: 1, fret: 3, finger: 'a' },
+    ]);
+  });
+  it('transcription de section : garde cases et cordes, filtre la mesure en cours', () => {
+    const notes = [
+      { step: 0, string: 5, fret: 0, finger: 'p' as const },
+      { step: 9, string: 3, fret: 2, finger: 'i' as const },
+      { step: 9, string: 2, fret: 1, finger: 'm' as const },
+    ];
+    expect(arpeggioBarNotes(notes, 8, 1, shapeG)).toEqual([
+      { step: 1, string: 3, fret: 2, finger: 'i' },
+      { step: 1, string: 2, fret: 1, finger: 'm' },
+    ]);
+  });
+});

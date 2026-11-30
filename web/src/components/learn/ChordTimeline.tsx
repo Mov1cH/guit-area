@@ -51,7 +51,7 @@ export function ChordTimeline({ engine, chords, sections, onSeek, onEditChord, o
                 onClick={() => onLoopSection(s)}
                 title={t('learn.loopSection', { section: name })}
                 className={cn(
-                  'inline-flex min-h-touch shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors duration-fast hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'relative inline-flex min-h-touch shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors duration-fast hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   i === curSection ? 'border-primary-text text-foreground' : 'text-muted-foreground',
                 )}
               >
@@ -76,7 +76,7 @@ export function ChordTimeline({ engine, chords, sections, onSeek, onEditChord, o
                 aria-current={active ? 'true' : undefined}
                 title={unsure ? t('learn.uncertain') : undefined}
                 className={cn(
-                  'flex h-btn-lg w-chord-cell flex-col items-start justify-center gap-1 rounded-md border px-3 text-left transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'relative flex h-btn-lg w-chord-cell flex-col items-start justify-center gap-1 rounded-md border px-3 text-left transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   active ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:bg-accent',
                 )}
               >

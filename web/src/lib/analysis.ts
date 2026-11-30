@@ -89,7 +89,8 @@ export interface LevelChord {
   soundingSymbol: string;
   /** Accord détecté d'origine. */
   sourceSymbol: string;
-  shape: ChordShape;
+  /** null pour `N` (pas d'accord). */
+  shape: ChordShape | null;
 }
 
 export interface LevelRhythm extends RhythmPattern {

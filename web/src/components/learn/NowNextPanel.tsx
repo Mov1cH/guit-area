@@ -42,6 +42,8 @@ export function NowNextPanel({ engine, chords, beats, editOpen, onEditOpenChange
   const current = cur >= 0 ? chords[cur] : null;
   const upcoming = next >= 0 ? chords[next] : null;
   const label = (c: ViewChord | null) => (!c || c.symbol === 'N' ? t('learn.noChord') : c.symbol);
+  const display = (c: ViewChord | null) =>
+    !c || c.symbol === 'N' ? <span className="text-h2 text-muted-foreground">{t('learn.noChord')}</span> : c.symbol;
   const uncertain = current ? isUncertain(current) : false;
   const targetIndex = editOpen ? editIndex : cur >= 0 ? cur : Math.max(0, next);
   const target = chords[targetIndex];
@@ -68,11 +70,11 @@ export function NowNextPanel({ engine, chords, beats, editOpen, onEditOpenChange
                   title={t('learn.uncertain')}
                   aria-label={`${label(current)} — ${t('learn.uncertain')}`}
                 >
-                  {label(current)}
+                  {display(current)}
                 </button>
               ) : (
                 <span data-testid="current-chord" className="whitespace-nowrap text-chord-current 2xl:text-chord-hero">
-                  {label(current)}
+                  {display(current)}
                 </span>
               )}
               <Button
@@ -106,8 +108,22 @@ export function NowNextPanel({ engine, chords, beats, editOpen, onEditOpenChange
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 items-center justify-center">
-        <ChordDiagram shape={current?.shape ?? upcoming?.shape ?? null} symbol={current?.symbol ?? upcoming?.symbol ?? ''} className="w-40 md:w-48 xl:h-full xl:max-h-80 xl:w-auto" />
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2">
+        {(() => {
+          // Pas d'accord (N) ou position avant le premier accord : on montre l'accord à préparer.
+          const prepare = (!current || current.symbol === 'N' || !current.shape) && upcoming?.shape ? upcoming : null;
+          const shown = prepare ?? current;
+          return (
+            <>
+              {prepare && <p className="text-sm text-muted-foreground">{t('learn.prepareNext', { chord: prepare.symbol })}</p>}
+              <ChordDiagram
+                shape={shown?.shape ?? null}
+                symbol={shown?.symbol ?? ''}
+                className="w-40 md:w-48 xl:h-full xl:max-h-80 xl:w-auto"
+              />
+            </>
+          );
+        })()}
       </div>
     </Card>
   );

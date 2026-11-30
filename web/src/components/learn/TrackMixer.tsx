@@ -22,10 +22,12 @@ interface Props {
   mixer: Record<StemName, MixerState>;
   onChange: (name: StemName, s: MixerState) => void;
   status?: string | null;
+  /** Pas de séparation (meta.backends.separation = none) : `other` = morceau complet. */
+  fullMix?: boolean;
   className?: string;
 }
 
-export function TrackMixer({ stems, mixer, onChange, status, className }: Props) {
+export function TrackMixer({ stems, mixer, onChange, status, fullMix, className }: Props) {
   const { t } = useI18n();
   const ordered = STEM_NAMES.filter((n) => stems.includes(n));
   return (
@@ -34,11 +36,12 @@ export function TrackMixer({ stems, mixer, onChange, status, className }: Props)
         {t('learn.tracks')}
       </h2>
       {status && <p className="text-xs text-muted-foreground">{status}</p>}
+      {fullMix && <p className="text-xs text-muted-foreground">{t('learn.noSeparation')}</p>}
       <ul className="flex min-h-0 flex-col gap-1 overflow-y-auto">
         {ordered.map((name) => {
           const s = mixer[name];
           const style = TRACK_STYLE[name];
-          const label = t(`learn.trackNames.${name}`);
+          const label = fullMix && name === 'other' ? t('learn.fullMix') : t(`learn.trackNames.${name}`);
           return (
             <li key={name} data-testid={`track-${name}`} className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-x-2 rounded-md py-1 pl-1">
               <span className={cn('flex size-9 items-center justify-center rounded-md bg-muted', style.text)}>
