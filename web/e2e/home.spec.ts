@@ -16,16 +16,17 @@ test.describe('Accueil et import', () => {
     await tid(page, 'file-input').setInputFiles({ name: 'ma-chanson.mp3', mimeType: 'audio/mpeg', buffer: fakeMp3() });
     await expect(analyze).toBeDisabled();
 
-    await consent.check();
+    await consent.click(); // case Radix (role=checkbox)
     await expect(consent).toBeChecked();
     await expect(analyze).toBeEnabled();
 
-    await consent.uncheck();
+    await consent.click();
     await expect(analyze).toBeDisabled();
   });
 
   test('un fichier .txt est refusé', async ({ page }) => {
-    await tid(page, 'consent-checkbox').check();
+    await tid(page, 'consent-checkbox').click();
+    await expect(tid(page, 'consent-checkbox')).toBeChecked();
     await tid(page, 'file-input').setInputFiles({
       name: 'paroles.txt',
       mimeType: 'text/plain',
