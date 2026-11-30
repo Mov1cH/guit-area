@@ -12,9 +12,18 @@ Moteur (engine/)
 - Développement : pytest (MIT), httpx (BSD-3), mir_eval (MIT), ruff (MIT)
 
 Interface (web/)
-- React (MIT), Vite (MIT), Tailwind CSS (MIT), shadcn/ui & Radix (MIT)
-- Lucide (ISC), Tone.js (MIT), alphaTab (MPL-2.0), SVGuitar (MIT)
-- Polices : Plus Jakarta Sans, JetBrains Mono, Righteous (SIL OFL 1.1)
+- React, React DOM (MIT), React Router (MIT), Vite (MIT), Tailwind CSS (MIT), tailwindcss-animate (MIT)
+- shadcn/ui (MIT, composants copiés dans web/src/components/ui) & Radix UI primitives (MIT)
+- class-variance-authority (Apache-2.0), clsx (MIT), tailwind-merge (MIT)
+- Lucide / lucide-react (ISC), Tone.js (MIT)
+- alphaTab (MPL-2.0), SVGuitar (MIT) — prévus hors MVP, non utilisés pour l'instant
+  (tablature et diagrammes : SVG maison)
+- Polices auto-hébergées via @fontsource (paquets MIT) : Plus Jakarta Sans, JetBrains Mono,
+  Righteous (SIL OFL 1.1)
+- Outils de développement : TypeScript (Apache-2.0), Vitest (MIT), Testing Library (MIT),
+  jsdom (MIT), ESLint (MIT), typescript-eslint (MIT), PostCSS & Autoprefixer (MIT)
+- Tests e2e (lot 4) : @playwright/test (Apache-2.0), @axe-core/playwright et axe-core (MPL-2.0)
+- Image Docker : nginx (BSD-2-Clause), Node.js (MIT) pour la construction
 
 Qualité et tests (dev uniquement, non distribués)
 - pytest (MIT), Ruff (MIT), mir_eval (MIT), httpx (BSD-3)

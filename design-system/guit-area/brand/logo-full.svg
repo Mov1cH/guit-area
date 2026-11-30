@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" role="img" aria-label="Guit Area">
+  <path d="M32 60C22 50 6 35 6 20 6 9 18 4 32 4s26 5 26 16c0 15-16 30-26 40Z" fill="#4338CA"/>
+  <g fill="#22C55E">
+    <rect x="18" y="29" width="5" height="8" rx="2.5"/>
+    <rect x="26" y="23" width="5" height="14" rx="2.5"/>
+    <rect x="34" y="17" width="5" height="20" rx="2.5"/>
+    <rect x="42" y="11" width="5" height="26" rx="2.5"/>
+  </g>
+  <text x="72" y="43" font-family="Righteous, sans-serif" font-size="32" fill="#F8FAFC">Guit Area</text>
+</svg>
