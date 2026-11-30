@@ -96,3 +96,30 @@ def test_build_levels_from_lot2(analyzed, monkeypatch):
     assert build_levels_safe(analyzed) == ({"beginner": level}, "guitarea.levels")
     fake.build_levels = lambda doc: {"beginner": {"capo": -1}}
     assert build_levels_safe(analyzed) == ({}, "error")
+
+
+def test_analyze_file_builds_four_levels(analyzed):
+    """Intégration lots 1 + 2 : analyze_file renvoie 4 niveaux non vides et conformes au contrat."""
+    from guitarea.schema import Level
+
+    assert analyzed["meta"]["backends"]["levels"] == "guitarea.levels"
+    assert set(analyzed["levels"]) == {"beginner", "easy", "intermediate", "advanced"}
+    for level in analyzed["levels"].values():
+        Level.model_validate(level)
+        assert level["chords"], "niveau sans accords"
+        assert any(c["shape"] for c in level["chords"])
+
+
+@pytest.mark.parametrize("progression,expected", [
+    ([(9, "m"), (5, ""), (0, ""), (7, "")], ("A", "minor")),  # i VI III VII : relatif mineur
+    ([(0, ""), (7, ""), (9, "m"), (5, "")], ("C", "major")),  # I V vi IV
+    ([(2, "m7"), (7, "7"), (0, "maj7"), (9, "m7")], ("C", "major")),  # ii7 V7 Imaj7 vi7 (cadence)
+    ([(7, "m"), (5, ""), (3, ""), (2, "7")], ("G", "minor")),  # i VII VI V7
+])
+def test_key_from_chord_grid(progression, expected):
+    from guitarea.analysis.chords import ChordSegment
+
+    segs = [ChordSegment(i * 2.0, i * 2.0 + 2.0, r, q, 1.0) for i, (r, q) in enumerate(progression * 4)]
+    flat = np.ones((12, 10))  # chroma neutre : seule la grille décide
+    key = estimate_key(flat, segs)
+    assert (key.tonic, key.mode) == expected

@@ -16,7 +16,7 @@ import numpy as np
 
 from . import __version__, cache, config
 from .analysis import arpeggios as arp
-from .analysis.chords import recognize
+from .analysis.chords import chord_features, decode, to_contract
 from .analysis.common import HOP, beat_boundaries, load_mono, mix_signals, note_names_for_key, sync_features
 from .analysis.key import estimate_key
 from .analysis.rhythm import detect_onsets, extract_rhythm
@@ -109,17 +109,20 @@ def _analyze(path: Path, duration: float, song_hash: str, title: str, work: Path
     grid = estimate_beats(y_rhythm, y_harm, sr, duration, mix)
     report("tempo", 1.0)
 
+    # La tonalité s'appuie sur la grille d'accords décodée (non orthographiée) : on décode ici,
+    # puis l'étape « chords » orthographie les symboles selon la tonalité trouvée.
     report("key", 0.0)
-    chroma = librosa.feature.chroma_cqt(y=y_harm, sr=sr, hop_length=HOP)
-    key = estimate_key(chroma)
-    names = note_names_for_key(key.tonic_pc, key.mode)
+    chroma, bass_chroma = chord_features(y_harm, sr)
+    rms = librosa.feature.rms(y=y_harm, hop_length=HOP)
+    bounds = beat_boundaries(grid.beats, duration)
+    segments = decode(sync_features(chroma, bounds, sr), sync_features(rms, bounds, sr, np.mean)[0], bounds,
+                      sync_features(bass_chroma, bounds, sr))
+    key = estimate_key(chroma, segments)
     report("key", 1.0)
 
     report("chords", 0.0)
-    rms = librosa.feature.rms(y=y_harm, hop_length=HOP)
-    bounds = beat_boundaries(grid.beats, duration)
-    chords = recognize(sync_features(chroma, bounds, sr), sync_features(rms, bounds, sr, np.mean)[0], bounds, names)
-    report("chords", 0.7)
+    chords = to_contract(segments, note_names_for_key(key.tonic_pc, key.mode))
+    report("chords", 0.5)
     bars = bar_boundaries(grid, duration)
     mfcc = librosa.feature.mfcc(y=y_mix, sr=sr, n_mfcc=13, hop_length=HOP)
     n = min(chroma.shape[1], mfcc.shape[1])
