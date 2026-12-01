@@ -52,7 +52,7 @@ export class AudioEngine {
   private lastScheduledBeat = -Infinity;
   private detuneCents = 0;
   private bus: import('tone').Gain | null = null;
-  private focusGains: Record<'direct' | 'vocals' | 'side' | 'bass', GainNode> | null = null;
+  private focusGains: Record<'direct' | 'vocals' | 'side' | 'bass', import('tone').Gain> | null = null;
   private focus: VoiceFocus = 'off';
 
   constructor(
@@ -117,51 +117,47 @@ export class AudioEngine {
     return loaded;
   }
 
-  /** Bus des pistes → traitement « voix » → sortie (construit une fois). */
+  /** Bus des pistes → traitement « voix » → sortie (construit une fois, nœuds Tone uniquement :
+   * le contexte de Tone n'est pas un AudioContext natif, les constructeurs natifs y échouent). */
   private stemBus(Tone: ToneModule) {
     if (this.bus) return this.bus;
-    const ctx = Tone.getContext().rawContext as AudioContext;
     const bus = new Tone.Gain();
-    const input = ctx.createGain();
-    const out = ctx.createGain();
-    Tone.connect(bus, input);
-    Tone.connect(out, Tone.getDestination());
-    const gain = (v: number) => {
-      const g = ctx.createGain();
-      g.gain.value = v;
-      return g;
-    };
-    const split = ctx.createChannelSplitter(2);
-    const merge = ctx.createChannelMerger(2);
-    input.connect(split);
-    const mid = ctx.createGain();
-    const side = ctx.createGain();
-    const [lm, rm, ls, rs] = [gain(0.5), gain(0.5), gain(0.5), gain(-0.5)];
-    split.connect(lm, 0).connect(mid);
-    split.connect(rm, 1).connect(mid);
-    split.connect(ls, 0).connect(side);
-    split.connect(rs, 1).connect(side);
-    const direct = gain(1);
-    input.connect(direct).connect(out);
+    const out = new Tone.Gain().toDestination();
+    const direct = new Tone.Gain(1);
+    bus.connect(direct);
+    direct.connect(out);
+    // Centre (L+R)/2 et côtés (L-R)/2.
+    const split = new Tone.Split(2);
+    bus.connect(split);
+    const mid = new Tone.Gain();
+    const side = new Tone.Gain();
+    const [lm, rm, ls, rs] = [0.5, 0.5, 0.5, -0.5].map((v) => new Tone.Gain(v, 'number'));
+    split.connect(lm, 0);
+    split.connect(rm, 1);
+    split.connect(ls, 0);
+    split.connect(rs, 1);
+    lm.connect(mid);
+    rm.connect(mid);
+    ls.connect(side);
+    rs.connect(side);
+    const merge = new Tone.Merge(2);
+    merge.connect(out);
     // Voix en avant : centre filtré, sur les deux canaux.
-    const hp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 220, Q: 0.7 });
-    const lp = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 3800, Q: 0.7 });
-    const vocals = gain(0);
-    mid.connect(hp).connect(lp).connect(vocals);
+    const vocals = new Tone.Gain(0, 'number');
+    mid.chain(new Tone.Filter(220, 'highpass'), new Tone.Filter(3800, 'lowpass'), vocals);
     vocals.connect(merge, 0, 0);
     vocals.connect(merge, 0, 1);
-    // Sans voix : côtés (L-R) en opposition de phase, plus les graves du centre.
-    const sideG = gain(0);
-    const inv = gain(-1);
+    // Sans voix : côtés en opposition de phase, plus les graves du centre.
+    const sideG = new Tone.Gain(0, 'number');
+    const inv = new Tone.Gain(-1, 'number');
     side.connect(sideG);
     sideG.connect(merge, 0, 0);
-    sideG.connect(inv).connect(merge, 0, 1);
-    const bassLp = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 150, Q: 0.7 });
-    const bass = gain(0);
-    mid.connect(bassLp).connect(bass);
+    sideG.connect(inv);
+    inv.connect(merge, 0, 1);
+    const bass = new Tone.Gain(0, 'number');
+    mid.chain(new Tone.Filter(150, 'lowpass'), bass);
     bass.connect(merge, 0, 0);
     bass.connect(merge, 0, 1);
-    merge.connect(out);
     this.focusGains = { direct, vocals, side: sideG, bass };
     this.bus = bus;
     this.applyFocus();
@@ -177,8 +173,7 @@ export class AudioEngine {
   private applyFocus() {
     const g = this.focusGains;
     if (!g) return;
-    const t = g.direct.context.currentTime;
-    const set = (node: GainNode, v: number) => node.gain.setTargetAtTime(v, t, 0.03);
+    const set = (node: import('tone').Gain, v: number) => node.gain.rampTo(v, 0.05);
     set(g.direct, this.focus === 'off' ? 1 : 0);
     set(g.vocals, this.focus === 'vocals' ? 1.6 : 0);
     set(g.side, this.focus === 'novocals' ? 1.4 : 0);
