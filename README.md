@@ -4,8 +4,10 @@ Outil **gratuit et open source** qui transforme un morceau que tu fournis en le�
 il isole la guitare, détecte accords, tempo et rythmique, puis adapte le tout à 4 niveaux
 (Débutant, Facile, Intermédiaire, Avancé). Tout tourne **sur ton ordinateur** : ton audio ne sort pas.
 
-> Guit Area n'importe aucun lien YouTube, Spotify ou autre plateforme. Utilise uniquement des
-> fichiers que tu détiens légalement, pour ton usage personnel.
+> Guit Area ne télécharge rien depuis YouTube, Spotify ou une autre plateforme. Utilise des fichiers
+> que tu détiens légalement, pour ton usage personnel. Avec un lien YouTube, la vidéo joue dans le
+> lecteur officiel et Guit Area écoute l'onglet pendant la lecture (Chrome ou Edge) : aucun audio
+> n'est gardé, seulement la grille d'accords.
 
 ## Démarrer
 ```bash

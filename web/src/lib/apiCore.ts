@@ -70,6 +70,8 @@ export function errorCodeFromStatus(status: number, detail?: string, code?: stri
 /** Vérification locale avant envoi (format + taille). */
 export function validateAudioFile(file: { name: string; size: number }): ErrorCode | null {
   const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  // M4P : AAC protégé par le DRM FairPlay d'Apple (anciens achats iTunes), illisible par un navigateur.
+  if (ext === 'm4p') return 'drm';
   if (!(ACCEPTED_EXTENSIONS as readonly string[]).includes(ext)) return 'badFormat';
   if (file.size > MAX_UPLOAD_BYTES) return 'tooBig';
   return null;

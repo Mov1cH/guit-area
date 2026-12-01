@@ -1,6 +1,6 @@
 # Plan : utiliser une musique YouTube à partir de son lien
 
-Statut : **proposition, à valider** (01/12/2026). Rien n'est codé.
+Statut : **D-YT1 validée le 01/12/2026** (écoute d'onglet, avec les 6 garde-fous). Lots 9a et 9b codés, avec une première version de la leçon synchronisée (9c).
 Contexte : site 100 % navigateur, hébergé sur Vercel (guit-area.vercel.app), 100 % gratuit.
 Règles actuelles concernées : `CLAUDE.md` (« Aucun import par lien YouTube/Spotify/streaming, pas de yt-dlp »)
 et l'encart du `README.md`. Les phases 2 et 3 ci-dessous exigent de modifier ces règles, donc une décision explicite.

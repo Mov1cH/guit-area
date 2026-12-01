@@ -26,6 +26,7 @@ Conventions :
   "schemaVersion": 1,
   "song": { "id": "sha256:<hex>", "title": "string", "durationSec": 241.3 },
   "stems": [ { "name": "vocals|drums|bass|guitar|piano|other", "url": "/api/songs/<hash>/stems/guitar" } ],
+  "source": { "kind": "file|youtube-tab", "videoId": "dQw4w9WgXcQ", "channel": "string", "capturedAt": "ISO 8601" },
   "tempo": { "bpm": 96, "timeSignature": "4/4", "beats": [0.42], "downbeats": [0.42] },
   "key": { "tonic": "G", "mode": "major|minor", "confidence": 0.81 },
   "sections": [ { "label": "intro|verse|chorus|bridge|outro|section", "start": 0, "end": 12.4 } ],
@@ -102,3 +103,8 @@ faute de document complet).
 Erreurs : corps JSON `{ "detail": "message lisible", "code": "..." }`. Codes d'import :
 `too_large`, `too_long`, `drm`, `unsupported_format`, `unreadable`, `decode_failed`
 (`code` peut manquer pour les erreurs génériques 400/404/422 de FastAPI, où `detail` reste présent).
+
+### `source` (optionnel, ajouté le 01/12/2026)
+Absent ou `kind: "file"` : morceau importé. `kind: "youtube-tab"` : vidéo écoutée dans le lecteur YouTube
+officiel (navigateur uniquement). Dans ce cas `song.id` vaut `youtube-<videoId>`, `stems` est vide (aucun
+audio gardé) et la leçon joue le son via le lecteur YouTube. Voir docs/plan-import-youtube.md.
