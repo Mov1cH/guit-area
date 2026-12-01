@@ -1,5 +1,5 @@
-import { useCallback, type ReactNode } from 'react';
-import { Metronome, Minus, Pause, Play, Plus, Repeat, SkipBack } from 'lucide-react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Maximize, Metronome, Minimize, Minus, Pause, Play, Plus, Repeat, SkipBack } from 'lucide-react';
 import type { AudioEngine } from '@/audio/engine';
 import { usePositionValue } from '@/hooks/useEngine';
 import { Badge } from '@/components/ui/badge';
@@ -153,6 +153,28 @@ export function MetronomeButton({ on, onChange }: { on: boolean; onChange: (v: b
   );
 }
 
+/** Plein écran (toute la page) : pratique pour jouer loin de l'écran. Masqué si le navigateur ne le permet pas. */
+export function FullscreenButton() {
+  const { t } = useI18n();
+  const [on, setOn] = useState(() => typeof document !== 'undefined' && !!document.fullscreenElement);
+  useEffect(() => {
+    const sync = () => setOn(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+  if (typeof document === 'undefined' || !document.fullscreenEnabled) return null;
+  const label = on ? t('learn.fullscreenExit') : t('learn.fullscreen');
+  const toggle = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void document.documentElement.requestFullscreen().catch(() => undefined);
+  };
+  return (
+    <Button variant="ghost" size="icon" onClick={toggle} aria-label={label} title={label} data-testid="fullscreen-button">
+      {on ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
+    </Button>
+  );
+}
+
 export function CountInSwitch({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
   const { t } = useI18n();
   return (
@@ -214,6 +236,7 @@ export function TransportBar(p: TransportProps & { compact?: boolean; extra?: Re
         <PlayButton playing={p.playing} onToggle={p.onTogglePlay} />
         <LoopButton loop={p.loop} onLoop={p.onLoop} />
         <MetronomeButton on={p.metronome} onChange={p.onMetronome} />
+        <FullscreenButton />
         <span className={cn(p.compact && 'pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2')}>
           <CountInBadge engine={p.engine} beatSec={p.beatSec} />
         </span>

@@ -137,7 +137,7 @@ Document d'analyse (docs/analysis-schema.md)  ──► cache IndexedDB par vide
 - Horodatage : au démarrage de chaque bloc, on lit `player.getCurrentTime()` ; les temps du document sont donc ceux de la vidéo.
   Si l'utilisateur avance ou recule dans la vidéo, on coupe le bloc et on recolle à la bonne position.
 - Analyse finale sur le tampon complet à la fin de la vidéo, puis **libération immédiate du tampon**.
-- Séparation de sources : désactivée dans ce mode (§3.3, mesure 1).
+- Séparation de sources : désactivée à l’origine (§3.3, mesure 1). Levée le 01/12/2026 par le porteur (site à usage personnel, rien de partagé) : si le modèle est en cache, la capture est séparée et les pistes restent dans le navigateur ; la vidéo est alors coupée et la leçon joue les pistes.
 
 ### 5.3 Phase 3 : leçon synchronisée
 - Adaptateur `YouTubeTransport` qui implémente la même interface que le lecteur audio actuel (`TransportBar`) :

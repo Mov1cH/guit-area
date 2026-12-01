@@ -17,7 +17,8 @@ Python 3.11 + FastAPI + Demucs + madmom + Basic Pitch (moteur, `engine/`).
 ## Conformité (obligatoire)
 - Aucun téléchargement ni import de fichier depuis YouTube/Spotify/streaming, pas de yt-dlp ni de proxy.
   Seule exception (décision du 01/12/2026) : l'écoute de l'onglet pendant la lecture dans le lecteur
-  YouTube officiel, sans stockage d'audio ni séparation (docs/plan-import-youtube.md §3.3).
+  YouTube officiel (docs/plan-import-youtube.md §3.3). Décision du porteur (01/12/2026, site à usage personnel) :
+  séparation des pistes autorisée sur cette capture, pistes gardées dans le navigateur uniquement.
 - Déclaration d'usage personnel avant chaque analyse. Audio traité en local.
 - Toute nouvelle dépendance : licence ajoutée dans NOTICE.
 

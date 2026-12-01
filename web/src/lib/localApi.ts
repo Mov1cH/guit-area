@@ -134,7 +134,7 @@ export interface CaptureJobInput {
  * Analyse d'une vidéo écoutée dans le lecteur YouTube (mode navigateur uniquement).
  * Pas de séparation, aucune piste gardée : seul le document d'analyse est enregistré.
  */
-export async function createCaptureJob(input: CaptureJobInput, personalUseConfirmed: boolean) {
+export async function createCaptureJob(input: CaptureJobInput, personalUseConfirmed: boolean, options?: { separate?: boolean }) {
   if (!personalUseConfirmed) throw new ApiError('consent', 400);
   if (!store.storageAvailable()) throw new ApiError('unsupported');
   const songId = youtubeSongId(input.videoId);
@@ -148,20 +148,26 @@ export async function createCaptureJob(input: CaptureJobInput, personalUseConfir
     error: null,
     steps: JOB_STEPS.map((name) => ({ name, status: 'pending', progress: 0 })),
   };
-  const lj: LocalJob = { job, controller: new AbortController(), startedAt: Date.now(), separate: false };
+  const separate = !!options?.separate;
+  const lj: LocalJob = { job, controller: new AbortController(), startedAt: Date.now(), separate };
   jobs.set(id, lj);
   void (async () => {
     try {
-      const { doc } = await analyzePcm(input.pcm, input.title, songId, (step, f) => setStep(lj, step, f), lj.controller.signal);
+      const { doc, stems } = await analyzePcm(input.pcm, input.title, songId, (step, f) => setStep(lj, step, f), lj.controller.signal, { separate });
       if (lj.controller.signal.aborted) return;
       doc.song = { ...doc.song, id: songId, title: input.title };
-      doc.stems = [];
+      // Pistes séparées gardées dans ce navigateur seulement (usage personnel) ; sinon le son vient du lecteur.
+      const separated = doc.meta.backends.separation !== 'none';
+      if (!separated) doc.stems = [];
       doc.source = { kind: 'youtube-tab', videoId: input.videoId, channel: input.channel, capturedAt: new Date().toISOString() };
       setStep(lj, 'levels', 0);
       doc.levels = buildLevels(doc);
       setStep(lj, 'encode', 0);
-      await store.requestPersistence();
-      await store.putDoc(songId, doc);
+      if (separated) await saveResult(songHash(songId), doc, stems);
+      else {
+        await store.requestPersistence();
+        await store.putDoc(songId, doc);
+      }
       setStep(lj, 'encode', 1);
       job.status = 'done';
       job.progress = 1;

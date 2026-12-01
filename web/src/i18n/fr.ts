@@ -112,6 +112,8 @@ export const fr = {
     rateSnapped: 'YouTube ne propose pas cette vitesse : on a pris la plus proche.',
     noTranspose: 'La transposition change les accords affichés, pas le son de la vidéo.',
     privacy: 'Le son reste dans ton navigateur le temps de l’analyse, puis il est effacé : on ne garde que la grille.',
+    listenIntroSeparate: 'La vidéo joue dans le lecteur de YouTube, en entier. On relève les accords et on sépare les instruments, pour ton usage personnel.',
+    privacySeparate: 'Les pistes séparées restent dans ce navigateur, pour toi seul : rien n’est envoyé sur Internet.',
   },
   errors: {
     badFormat: 'Ce format n’est pas pris en charge. Essaie un fichier MP3, WAV, FLAC, M4A ou OGG.',
@@ -230,6 +232,8 @@ export const fr = {
     loopActive: 'Boucle {a} → {b}',
     loopArmed: 'Début A placé à {a} : appuie encore pour placer B',
     metronome: 'Métronome',
+    fullscreen: 'Plein écran',
+    fullscreenExit: 'Quitter le plein écran',
     countIn: 'Décompte d’une mesure',
     countInRunning: 'Prêt ? {n}',
     transpose: 'Transposition',

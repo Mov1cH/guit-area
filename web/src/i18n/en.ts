@@ -30,9 +30,13 @@ export const en: DeepPartial<Dictionary> = {
     speed: 'Speed',
     loop: 'A-B loop',
     metronome: 'Metronome',
+    fullscreen: 'Full screen',
+    fullscreenExit: 'Exit full screen',
     levels: { beginner: 'Beginner', easy: 'Easy', intermediate: 'Intermediate', advanced: 'Advanced' },
   },
   youtube: {
+    listenIntroSeparate: 'The video plays in the YouTube player. We pick out the chords and separate the instruments, for your personal use.',
+    privacySeparate: 'Separated tracks stay in this browser, for you only: nothing is sent to the Internet.',
     homeTitle: 'Or start from a YouTube video',
     linkLabel: 'YouTube video link',
     open: 'Open the video',
