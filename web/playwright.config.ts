@@ -2,7 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Tests de bout en bout de Guit Area (lot 4).
- * Serveur : `vite preview` sur un build fait avec VITE_USE_FIXTURE=1 (morceau de démo sans moteur).
+ * Serveur : `vite preview` sur un build de production en mode navigateur (VITE_ANALYSIS_MODE=browser,
+ * lot 8 : analyse dans le navigateur, aucun moteur ; le morceau de démo reste servi par /learn/demo).
+ * Mêmes en-têtes COOP/COEP que vercel.json (vite.config.ts).
  * - En local : `npx playwright test` construit puis sert l'appli.
  * - En CI : le build est fait avant (E2E_SKIP_BUILD=1), on ne lance que `npm run preview`.
  */
@@ -44,7 +46,7 @@ export default defineConfig({
     : {
         command: process.env.E2E_SKIP_BUILD ? preview : `npm run build && ${preview}`,
         url: BASE_URL,
-        env: { VITE_USE_FIXTURE: '1' },
+        env: { VITE_ANALYSIS_MODE: 'browser', VITE_USE_FIXTURE: '0' },
         reuseExistingServer: !process.env.CI,
         timeout: 180_000,
         stdout: 'pipe',

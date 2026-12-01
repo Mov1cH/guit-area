@@ -81,3 +81,24 @@ export async function gotoLearnDemo(page: Page): Promise<void> {
   await page.goto('/learn/demo');
   await expect(tid(page, 'learn-screen')).toBeVisible();
 }
+
+/** WAV synthétique (sinus, PCM 16 bits mono) généré dans le test : aucun fichier audio dans le dépôt. */
+export function synthWav(seconds = 3, sampleRate = 22050, freq = 196): Buffer {
+  const n = Math.round(seconds * sampleRate);
+  const b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0);
+  b.writeUInt32LE(36 + n * 2, 4);
+  b.write('WAVE', 8);
+  b.write('fmt ', 12);
+  b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20);
+  b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(sampleRate, 24);
+  b.writeUInt32LE(sampleRate * 2, 28);
+  b.writeUInt16LE(2, 32);
+  b.writeUInt16LE(16, 34);
+  b.write('data', 36);
+  b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(8000 * Math.sin((2 * Math.PI * freq * i) / sampleRate)), 44 + i * 2);
+  return b;
+}
