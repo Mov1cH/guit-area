@@ -139,7 +139,8 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
       doc.stems.map((s) => [s.name, api.stemUrl(songId, s.name)]).filter(([, u]) => u),
     ) as Partial<Record<StemName, string>>;
     // Sans piste : démo (pas d'audio prévu) ou morceau local dont l'audio n'a pas pu être gardé (quota).
-    if (doc.source?.kind === 'youtube-tab') return setAudioStatus('ready'); // le son vient du lecteur YouTube
+    // Vidéo sans pistes séparées : le son vient du lecteur YouTube.
+    if (doc.source?.kind === 'youtube-tab' && !doc.stems.length) return setAudioStatus('ready');
     if (!Object.keys(urls).length) return setAudioStatus(songId === 'demo' || USE_FIXTURE || ANALYSIS_MODE === 'server' ? 'demo' : 'missing');
     setAudioStatus('loading');
     engine
@@ -305,10 +306,21 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
     <ArpeggioPanel engine={engine} arpeggios={arpeggios} chords={view.chords} sections={doc.sections} tempo={doc.tempo} />
   ) : null;
   const videoId = doc.source?.kind === 'youtube-tab' ? doc.source.videoId : undefined;
-  const mixerPanel = videoId ? (
-    <YouTubePanel videoId={videoId} engine={engine} rate={rate} onRateSnapped={changeRate} />
-  ) : (
+  const trackMixer = (
     <TrackMixer stems={stemNames} mixer={mixer} onChange={onMixer} status={audioText} fullMix={doc.meta?.backends?.separation === 'none'} voiceFocus={voiceFocus} onVoiceFocus={setVoiceFocus} />
+  );
+  const youtubeSeparated = !!videoId && doc.stems.length > 0;
+  const mixerPanel = videoId ? (
+    youtubeSeparated ? (
+      <div className="flex flex-col gap-4">
+        <YouTubePanel videoId={videoId} engine={engine} rate={rate} onRateSnapped={changeRate} muted />
+        {trackMixer}
+      </div>
+    ) : (
+      <YouTubePanel videoId={videoId} engine={engine} rate={rate} onRateSnapped={changeRate} />
+    )
+  ) : (
+    trackMixer
   );
   const timeline = (
     <ChordTimeline engine={engine} chords={view.chords} sections={doc.sections} onSeek={seek} onEditChord={editFromTimeline} onLoopSection={loopSection} />

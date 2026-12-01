@@ -14,6 +14,8 @@ interface Props {
   rate: number;
   /** YouTube n'a pas cette vitesse : on remonte celle qu'il a vraiment prise. */
   onRateSnapped: (rate: number) => void;
+  /** Pistes séparées jouées par la leçon : la vidéo ne sert plus qu'à l'image. */
+  muted?: boolean;
   className?: string;
 }
 
@@ -21,7 +23,7 @@ interface Props {
  * Source sonore d'une leçon issue d'une vidéo : le lecteur YouTube officiel suit l'horloge de la
  * leçon (lecture, pause, déplacement, boucles, vitesse). Aucun son n'est stocké par Guit Area.
  */
-export function YouTubePanel({ videoId, engine, rate, onRateSnapped, className }: Props) {
+export function YouTubePanel({ videoId, engine, rate, onRateSnapped, muted = false, className }: Props) {
   const { t } = useI18n();
   const host = useRef<HTMLDivElement>(null);
   const [player, setPlayer] = useState<YTPlayer | null>(null);
@@ -45,6 +47,12 @@ export function YouTubePanel({ videoId, engine, rate, onRateSnapped, className }
       p?.destroy();
     };
   }, [videoId]);
+
+  useEffect(() => {
+    if (!player) return;
+    if (muted) player.mute();
+    else player.unMute();
+  }, [player, muted]);
 
   // Vitesse : YouTube arrondit parfois (paliers de 0,25) ; on aligne alors la leçon sur lui.
   useEffect(() => {

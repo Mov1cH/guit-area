@@ -8,6 +8,8 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { CaptureBuffer, CaptureError, MAX_CAPTURE_SEC, startTabCapture, type CaptureErrorCode } from '@/engine/capture';
 import { createCaptureJob } from '@/lib/localApi';
+import { isModelCached } from '@/engine/separation/cache';
+import { separationConfig } from '@/engine/separation/config';
 import * as store from '@/lib/localStore';
 import { formatTime } from '@/lib/transport';
 import { chordSearchLinks, parseYouTubeId, tabCaptureSupported, watchUrl, youtubeSongId, YT_CAPTURE_ENABLED } from '@/lib/youtube';
@@ -35,6 +37,12 @@ export function YouTubePage() {
   const [playerState, setPlayerState] = useState<number>(YT_STATE.UNSTARTED);
   const [phase, setPhase] = useState<Phase>('idle');
   const [consent, setConsent] = useState(false);
+  // Séparation des pistes si le modèle est déjà dans ce navigateur (téléchargé depuis l'accueil).
+  const [separate, setSeparate] = useState(false);
+  useEffect(() => {
+    const url = separationConfig().modelUrl;
+    if (url) void isModelCached(url).then(setSeparate, () => setSeparate(false));
+  }, []);
   const [error, setError] = useState<PageError | null>(null);
   const [coveredSec, setCoveredSec] = useState(0);
   const [known, setKnown] = useState(false);
@@ -89,13 +97,14 @@ export function YouTubePage() {
       const { jobId } = await createCaptureJob(
         { videoId, title: meta.title || videoId, channel: meta.channel, pcm: { channels: [c.buffer.data], sampleRate: c.buffer.sampleRate } },
         consent,
+        { separate },
       );
       navigate(`/analysis/${encodeURIComponent(jobId)}`);
     } catch {
       setError('generic');
       setPhase('idle');
     }
-  }, [videoId, meta, consent, navigate]);
+  }, [videoId, meta, consent, separate, navigate]);
 
   // Fin de la vidéo : on relève les accords si l'essentiel a été écouté.
   useEffect(() => {
@@ -226,7 +235,7 @@ export function YouTubePage() {
               </Alert>
             ) : (
               <>
-                <p className="text-sm text-muted-foreground">{t('youtube.listenIntro')}</p>
+                <p className="text-sm text-muted-foreground">{t(separate ? 'youtube.listenIntroSeparate' : 'youtube.listenIntro')}</p>
 
                 {phase === 'listening' || phase === 'sending' || phase === 'stopped' ? (
                   <div className="flex flex-col gap-3" aria-live="polite">
@@ -286,7 +295,7 @@ export function YouTubePage() {
 
             <p className="flex items-center gap-2 border-t pt-4 text-sm text-muted-foreground">
               <Lock className="size-4 shrink-0 text-primary-text" aria-hidden />
-              {t('youtube.privacy')}
+              {t(separate ? 'youtube.privacySeparate' : 'youtube.privacy')}
             </p>
           </div>
 
