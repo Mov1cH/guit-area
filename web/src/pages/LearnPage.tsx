@@ -20,7 +20,7 @@ import { CountInSwitch, TransportBar, TransposeControl } from '@/components/lear
 import { useLocalState } from '@/hooks/useLocalState';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { minWidth } from '@/lib/breakpoints';
-import { api, ApiError, USE_FIXTURE, type ErrorCode } from '@/lib/api';
+import { ANALYSIS_MODE, api, ApiError, USE_FIXTURE, type ErrorCode } from '@/lib/api';
 import { STEM_NAMES, type AnalysisDocument, type LevelKey, type Section, type StemName } from '@/lib/analysis';
 import { clampTranspose, diatonicChords } from '@/lib/music';
 import { shortcutFor, isTypingTarget } from '@/lib/shortcuts';
@@ -28,7 +28,7 @@ import { nextLoopState, SPEED_MAX, SPEED_MIN, type LoopState } from '@/lib/trans
 import { buildLevelView } from '@/lib/view';
 import { useI18n } from '@/i18n';
 
-type AudioStatus = 'demo' | 'loading' | 'ready' | 'error';
+type AudioStatus = 'demo' | 'missing' | 'loading' | 'ready' | 'error';
 
 const defaultMixer = (): Record<StemName, MixerState> =>
   Object.fromEntries(STEM_NAMES.map((n) => [n, { volume: n === 'guitar' ? 1 : 0.8, muted: false, solo: false }])) as Record<StemName, MixerState>;
@@ -45,7 +45,7 @@ export function LearnPage() {
     let alive = true;
     setDoc(null);
     setLoadError(null);
-    if (songId === 'demo' && !USE_FIXTURE) {
+    if (songId === 'demo' && !USE_FIXTURE && ANALYSIS_MODE === 'server') {
       setLoadError('notFound');
       return;
     }
@@ -128,7 +128,8 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
     const urls = Object.fromEntries(
       doc.stems.map((s) => [s.name, api.stemUrl(songId, s.name)]).filter(([, u]) => u),
     ) as Partial<Record<StemName, string>>;
-    if (!Object.keys(urls).length) return setAudioStatus('demo');
+    // Sans piste : démo (pas d'audio prévu) ou morceau local dont l'audio n'a pas pu être gardé (quota).
+    if (!Object.keys(urls).length) return setAudioStatus(songId === 'demo' || USE_FIXTURE || ANALYSIS_MODE === 'server' ? 'demo' : 'missing');
     setAudioStatus('loading');
     engine
       .loadStems(urls, mixerRef.current)
@@ -272,7 +273,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
 
   /* ───── rendu ───── */
   const audioText =
-    audioStatus === 'demo' ? t('learn.demoBadge') : audioStatus === 'loading' ? t('learn.audioLoading') : audioStatus === 'error' ? t('learn.audioError') : null;
+    audioStatus === 'demo' ? t('learn.demoBadge') : audioStatus === 'missing' ? t('learn.audioMissing') : audioStatus === 'loading' ? t('learn.audioLoading') : audioStatus === 'error' ? t('learn.audioError') : null;
   const warnings = (view.level?.warnings ?? []).map((w) => t(`learn.warnings.${w}`)).filter((w) => !w.startsWith('learn.'));
 
   const nowNext = (

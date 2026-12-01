@@ -33,7 +33,8 @@ export interface SeparationSupport {
 export function separationSupport(): SeparationSupport {
   const webgpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
   const wasm = typeof WebAssembly === 'object';
-  return { available: false, backend: webgpu ? 'webgpu' : wasm ? 'wasm' : null, modelSizeMb: null };
+  const backend = webgpu ? 'webgpu' : wasm ? 'wasm' : null;
+  return { available: backend !== null, backend, modelSizeMb: null };
 }
 
 const abortError = () => new DOMException('Analyse annulée', 'AbortError');
