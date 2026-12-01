@@ -126,7 +126,7 @@ def load_model(name: str, random: bool):
     return model
 
 
-def check(model, onnx_path: Path) -> float:
+def check(model, onnx_path: Path, verbose: bool = False) -> float:
     """Pistes reconstruites depuis l'ONNX contre la sortie PyTorch complète, sur un signal de test."""
     import onnxruntime as ort
 
@@ -138,14 +138,24 @@ def check(model, onnx_path: Path) -> float:
         ref = model(mix)
         z = model._spec(mix)
         mag = model._magnitude(z)
+        pt_time, pt_freq = SplitHTDemucs(model)(mix, mag)
     sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
     feeds = {i.name: v for i, v in zip(sess.get_inputs(), [mix.numpy(), mag.numpy().astype(np.float32)])}
     xt, xs = sess.run(None, feeds)
+
+    def rel(a, b):
+        a, b = torch.as_tensor(a).float(), torch.as_tensor(b).float()
+        return (a - b).abs().max().item() / max(b.abs().max().item(), 1e-9)
+
     with torch.no_grad():
         spec = model._mask(z, torch.from_numpy(xs).float())
         out = model._ispec(spec, SEGMENT_SAMPLES) + torch.from_numpy(xt).float()
-    err = (out - ref).abs().max().item() / max(ref.abs().max().item(), 1e-9)
-    return err
+        wrap = model._ispec(model._mask(z, pt_freq), SEGMENT_SAMPLES) + pt_time
+    if verbose:
+        print(f"[diag] ONNX/PyTorch découpé : temps {rel(xt, pt_time):.2e}, spectre {rel(xs, pt_freq):.2e}")
+        print(f"[diag] PyTorch découpé / model(mix) : {rel(wrap, ref):.2e}")
+        print(f"[diag] amplitude max : model(mix) {ref.abs().max().item():.3f}, entrée {mix.abs().max().item():.3f}")
+    return rel(out, ref)
 
 
 def main():
@@ -176,7 +186,7 @@ def main():
         do_constant_folding=True,
         dynamo=False,
     )
-    err = check(model, args.out)
+    err = check(model, args.out, verbose=True)
     print(f"Écart relatif max ONNX / PyTorch : {err:.2e}")
     if err > 1e-3:
         sys.exit("Écart trop grand : l'export ne correspond pas au modèle.")
