@@ -32,4 +32,13 @@ export const en: DeepPartial<Dictionary> = {
     metronome: 'Metronome',
     levels: { beginner: 'Beginner', easy: 'Easy', intermediate: 'Intermediate', advanced: 'Advanced' },
   },
+  youtube: {
+    homeTitle: 'Or start from a YouTube video',
+    linkLabel: 'YouTube video link',
+    open: 'Open the video',
+    invalid: 'This is not a YouTube video link. Paste the address of the video page.',
+    start: 'Listen and find the chords',
+    haveFile: 'I have the audio file',
+    openOnYouTube: 'Open on YouTube',
+  },
 };

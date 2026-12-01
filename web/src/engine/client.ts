@@ -90,6 +90,25 @@ export async function runAnalysis(
   if (signal?.aborted) throw abortError();
   onProgress('decode', 0.5);
 
+  const title = file.name.replace(/\.[^.]+$/, '') || file.name;
+  const { doc, stems } = await analyzePcm(pcm, title, fileHash, onProgress, signal, opts, deps);
+  if (doc.meta.backends.separation === 'none') stems.other = file;
+  return { doc, stems };
+}
+
+/**
+ * Analyse d'un signal déjà décodé (fichier ou écoute d'onglet). Les tampons sont transférés au
+ * worker : ils ne sont plus utilisables ensuite côté page (l'audio capté n'est donc pas conservé).
+ */
+export async function analyzePcm(
+  pcm: { channels: Float32Array[]; sampleRate: number },
+  title: string,
+  fileHash: string,
+  onProgress: (step: JobStepName, fraction: number) => void,
+  signal?: AbortSignal,
+  opts: RunOptions = {},
+  deps: ClientDeps = defaultDeps,
+): Promise<RunResult> {
   const worker = deps.createWorker();
   try {
     const result = await new Promise<Extract<WorkerResponse, { type: 'result' }>>((resolve, reject) => {
@@ -111,13 +130,11 @@ export async function runAnalysis(
           reject(msg.name === 'AbortError' ? abortError() : new Error(msg.message));
         }
       };
-      const title = file.name.replace(/\.[^.]+$/, '') || file.name;
       const request: WorkerRequest = { type: 'start', ...pcm, title, fileHash, separate: Boolean(opts.separate) };
       worker.postMessage(request, pcm.channels.map((c) => c.buffer as ArrayBuffer));
     });
     const stems: Partial<Record<StemName, Blob>> = {};
     for (const [name, buf] of Object.entries(result.stems) as [StemName, ArrayBuffer][]) stems[name] = new Blob([buf], { type: 'audio/wav' });
-    if (result.doc.meta.backends.separation === 'none') stems.other = file;
     return { doc: result.doc, stems };
   } finally {
     worker.terminate();

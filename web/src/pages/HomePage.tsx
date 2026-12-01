@@ -4,6 +4,7 @@ import { ArrowRight, CircleExclamationPoint, LoaderCircle, Lock, MonitorX } from
 import { Dropzone } from '@/components/home/Dropzone';
 import { RecentSongs } from '@/components/home/RecentSongs';
 import { SeparationOption } from '@/components/home/SeparationOption';
+import { YouTubeLinkForm } from '@/components/home/YouTubeLinkForm';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FretboardBand } from '@/components/brand/FretboardBand';
@@ -147,6 +148,8 @@ export function HomePage() {
                       </p>
                     )}
                   </div>
+
+                  {inBrowser && <YouTubeLinkForm />}
                 </>
               )}
 

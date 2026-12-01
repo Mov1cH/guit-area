@@ -4,6 +4,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { HomePage } from '@/pages/HomePage';
 import { AnalysisPage } from '@/pages/AnalysisPage';
 import { LearnPage } from '@/pages/LearnPage';
+import { YouTubePage } from '@/pages/YouTubePage';
 import { useI18n } from '@/i18n';
 
 export function App() {
@@ -22,6 +23,7 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/analysis/:jobId" element={<AnalysisPage />} />
           <Route path="/learn/:songId" element={<LearnPage />} />
+          <Route path="/youtube/:videoId" element={<YouTubePage />} />
           <Route path="*" element={<HomePage />} />
         </Routes>
       </div>

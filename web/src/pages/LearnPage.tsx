@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CircleExclamationPoint, Info, LoaderCircle, Megaphone } from 'lucide-react';
-import { AudioEngine, type MixerState } from '@/audio/engine';
+import { AudioEngine, type MixerState, type VoiceFocus } from '@/audio/engine';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -16,6 +16,9 @@ import { NowNextPanel } from '@/components/learn/NowNextPanel';
 import { RhythmPanel } from '@/components/learn/RhythmPanel';
 import { ShortcutsHelp } from '@/components/learn/ShortcutsHelp';
 import { TrackMixer } from '@/components/learn/TrackMixer';
+import { YouTubePanel } from '@/components/learn/YouTubePanel';
+import { videoIdFromSongId } from '@/lib/youtube';
+import { needsReloadForEmbed } from '@/lib/youtubePlayer';
 import { CountInSwitch, TransportBar, TransposeControl } from '@/components/learn/TransportBar';
 import { useLocalState } from '@/hooks/useLocalState';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -40,6 +43,11 @@ export function LearnPage() {
   const { t } = useI18n();
   const [doc, setDoc] = useState<AnalysisDocument | null>(null);
   const [loadError, setLoadError] = useState<ErrorCode | null>(null);
+  // Leçon d'une vidéo : le lecteur YouTube exige un document sans isolation (COEP) → rechargement complet.
+  const reloadForEmbed = !!videoIdFromSongId(songId) && needsReloadForEmbed();
+  useEffect(() => {
+    if (reloadForEmbed) window.location.reload();
+  }, [reloadForEmbed]);
 
   useEffect(() => {
     let alive = true;
@@ -73,7 +81,7 @@ export function LearnPage() {
       </main>
     );
   }
-  if (!doc) {
+  if (!doc || reloadForEmbed) {
     return (
       <main id="main" data-testid="learn-screen" className="flex flex-1 items-center justify-center gap-3 text-muted-foreground" aria-busy="true">
         <LoaderCircle className="size-6 animate-spin" aria-hidden />
@@ -101,6 +109,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
   const [rate, setRateState] = useState(() => (doc.levels[levelKey]?.defaultTempoPct ?? 100) / 100);
   const [loop, setLoopState] = useState<LoopState>({ kind: 'off' });
   const [metronome, setMetronomeState] = useState(false);
+  const [voiceFocus, setVoiceFocus] = useState<VoiceFocus>('off');
   const [mixer, setMixer] = useState(defaultMixer);
   const [playing, setPlaying] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -111,6 +120,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
   useEffect(() => engine.setRate(rate), [engine, rate]);
   useEffect(() => engine.setTranspose(transpose), [engine, transpose]);
   useEffect(() => engine.setMetronome(metronome), [engine, metronome]);
+  useEffect(() => engine.setVoiceFocus(voiceFocus), [engine, voiceFocus]);
   useEffect(
     () =>
       engine.subscribe((tick) => {
@@ -129,13 +139,14 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
       doc.stems.map((s) => [s.name, api.stemUrl(songId, s.name)]).filter(([, u]) => u),
     ) as Partial<Record<StemName, string>>;
     // Sans piste : démo (pas d'audio prévu) ou morceau local dont l'audio n'a pas pu être gardé (quota).
+    if (doc.source?.kind === 'youtube-tab') return setAudioStatus('ready'); // le son vient du lecteur YouTube
     if (!Object.keys(urls).length) return setAudioStatus(songId === 'demo' || USE_FIXTURE || ANALYSIS_MODE === 'server' ? 'demo' : 'missing');
     setAudioStatus('loading');
     engine
       .loadStems(urls, mixerRef.current)
       .then(() => setAudioStatus('ready'))
       .catch(() => setAudioStatus('error'));
-  }, [engine, doc.stems, songId]);
+  }, [engine, doc.stems, doc.source, songId]);
 
   const onMixer = useCallback(
     (name: StemName, s: MixerState) => {
@@ -293,7 +304,12 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
   const arpPanel = advancedVisible ? (
     <ArpeggioPanel engine={engine} arpeggios={arpeggios} chords={view.chords} sections={doc.sections} tempo={doc.tempo} />
   ) : null;
-  const mixerPanel = <TrackMixer stems={stemNames} mixer={mixer} onChange={onMixer} status={audioText} fullMix={doc.meta?.backends?.separation === 'none'} />;
+  const videoId = doc.source?.kind === 'youtube-tab' ? doc.source.videoId : undefined;
+  const mixerPanel = videoId ? (
+    <YouTubePanel videoId={videoId} engine={engine} rate={rate} onRateSnapped={changeRate} />
+  ) : (
+    <TrackMixer stems={stemNames} mixer={mixer} onChange={onMixer} status={audioText} fullMix={doc.meta?.backends?.separation === 'none'} voiceFocus={voiceFocus} onVoiceFocus={setVoiceFocus} />
+  );
   const timeline = (
     <ChordTimeline engine={engine} chords={view.chords} sections={doc.sections} onSeek={seek} onEditChord={editFromTimeline} onLoopSection={loopSection} />
   );
@@ -388,7 +404,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
               <TabsTrigger value="arpeggio" disabled={!advancedVisible}>
                 {t('learn.tabs.arpeggio')}
               </TabsTrigger>
-              <TabsTrigger value="tracks">{t('learn.tabs.tracks')}</TabsTrigger>
+              <TabsTrigger value="tracks">{videoId ? t('youtube.videoTitle') : t('learn.tabs.tracks')}</TabsTrigger>
             </TabsList>
             <TabsContent value="chords" className="flex flex-col gap-3">
               {nowNext}

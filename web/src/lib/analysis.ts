@@ -130,9 +130,19 @@ export interface AnalysisMeta {
   backends: Record<string, string>;
 }
 
+/** Origine du son analysé (absent = fichier importé). Voir docs/plan-import-youtube.md. */
+export interface SongSource {
+  kind: 'file' | 'youtube-tab';
+  /** Vidéo écoutée dans le lecteur officiel (kind = youtube-tab). Aucun audio n'est gardé. */
+  videoId?: string;
+  channel?: string;
+  capturedAt?: string;
+}
+
 export interface AnalysisDocument {
   schemaVersion: 1;
   song: Song;
+  source?: SongSource;
   stems: Stem[];
   tempo: Tempo;
   key: Key;

@@ -3,12 +3,13 @@
  * Analyse : runAnalysis (Web Worker, web/src/engine) puis buildLevels (web/src/levels).
  * Stockage : IndexedDB (localStore.ts). Pistes lues via URL.createObjectURL. Aucun envoi réseau.
  */
-import { runAnalysis, sha256Hex } from '@/engine/client';
+import { analyzePcm, runAnalysis, sha256Hex } from '@/engine/client';
 import { buildLevels } from '@/levels';
 import { createDemoAnalysis, DEMO_SONG_ID } from '@/mocks/demo-analysis';
 import { JOB_STEPS, songHash, type AnalysisDocument, type Job, type JobStepName, type StemName } from './analysis';
 import { ApiError, errorCodeFromEngine, validateAudioFile, type Api, type CreateJobOptions } from './apiCore';
 import * as store from './localStore';
+import { youtubeSongId } from './youtube';
 
 /** Poids de chaque étape dans la progression totale (la séparation domine quand elle est demandée). */
 const WEIGHTS: Record<JobStepName, number> = {
@@ -119,6 +120,63 @@ async function loadDoc(id: string): Promise<AnalysisDocument> {
   if (!doc) throw new ApiError('notFound', 404);
   if (!Object.keys(doc.levels ?? {}).length) doc.levels = buildLevels(doc);
   return doc;
+}
+
+export interface CaptureJobInput {
+  videoId: string;
+  title: string;
+  channel?: string;
+  /** Son capté pendant la lecture, en mémoire seulement : transféré au worker, jamais enregistré. */
+  pcm: { channels: Float32Array[]; sampleRate: number };
+}
+
+/**
+ * Analyse d'une vidéo écoutée dans le lecteur YouTube (mode navigateur uniquement).
+ * Pas de séparation, aucune piste gardée : seul le document d'analyse est enregistré.
+ */
+export async function createCaptureJob(input: CaptureJobInput, personalUseConfirmed: boolean) {
+  if (!personalUseConfirmed) throw new ApiError('consent', 400);
+  if (!store.storageAvailable()) throw new ApiError('unsupported');
+  const songId = youtubeSongId(input.videoId);
+  const id = `yt-${input.videoId}-${Date.now()}`;
+  const job: Job = {
+    id,
+    status: 'running',
+    progress: 0,
+    etaSec: null,
+    songId,
+    error: null,
+    steps: JOB_STEPS.map((name) => ({ name, status: 'pending', progress: 0 })),
+  };
+  const lj: LocalJob = { job, controller: new AbortController(), startedAt: Date.now(), separate: false };
+  jobs.set(id, lj);
+  void (async () => {
+    try {
+      const { doc } = await analyzePcm(input.pcm, input.title, songId, (step, f) => setStep(lj, step, f), lj.controller.signal);
+      if (lj.controller.signal.aborted) return;
+      doc.song = { ...doc.song, id: songId, title: input.title };
+      doc.stems = [];
+      doc.source = { kind: 'youtube-tab', videoId: input.videoId, channel: input.channel, capturedAt: new Date().toISOString() };
+      setStep(lj, 'levels', 0);
+      doc.levels = buildLevels(doc);
+      setStep(lj, 'encode', 0);
+      await store.requestPersistence();
+      await store.putDoc(songId, doc);
+      setStep(lj, 'encode', 1);
+      job.status = 'done';
+      job.progress = 1;
+      job.etaSec = 0;
+    } catch (e) {
+      if (lj.controller.signal.aborted || (e instanceof DOMException && e.name === 'AbortError')) {
+        job.status = 'cancelled';
+        return;
+      }
+      job.status = 'error';
+      job.error = errorText(e);
+      job.steps = job.steps.map((s) => (s.status === 'running' ? { ...s, status: 'error' } : s));
+    }
+  })();
+  return { jobId: id, songId };
 }
 
 export const localApi: Api = {
