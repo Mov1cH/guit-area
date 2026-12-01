@@ -56,6 +56,15 @@ l'identique de `HTDemucs._spec/_ispec`, torch.stft `normalized=True`, `center=Tr
   onnxruntime-web en WASM (Node, un fil).
 - Repli sans modèle en cache, annulation, détection des E/S.
 
+## Export du vrai modèle
+
+`make export-model` (après `make install-full`) exporte htdemucs_6s au contrat ci-dessus avec
+`engine/tools/export_htdemucs_onnx.py`, vérifie l'ONNX contre PyTorch, et le publie sur Hugging Face
+si `HF_REPO` est donné (jeton `HF_TOKEN`). Vérifié le 01/12/2026 avec l'architecture htdemucs_6s et des
+poids aléatoires (poids officiels inaccessibles depuis le conteneur) : écart ONNX/PyTorch 1,4e-4,
+fichier de 112 Mo, chargement et séparation dans onnxruntime-web WASM sans opérateur manquant,
+≈ 3 s de calcul par seconde d'audio sur un seul fil (Node).
+
 ## Ce qui reste à valider (réseau vers Hugging Face bloqué ici)
 
 1. Un vrai htdemucs / htdemucs_6s converti en ONNX avec ce contrat d'E/S (par ex. en exportant
