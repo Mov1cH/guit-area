@@ -131,7 +131,7 @@ export class AudioEngine {
     bus.connect(split);
     const mid = new Tone.Gain();
     const side = new Tone.Gain();
-    const [lm, rm, ls, rs] = [0.5, 0.5, 0.5, -0.5].map((v) => new Tone.Gain(v, 'number'));
+    const [lm, rm, ls, rs] = [0.5, 0.5, 0.5, -0.5].map((v) => new Tone.Gain(v));
     split.connect(lm, 0);
     split.connect(rm, 1);
     split.connect(ls, 0);
@@ -143,18 +143,18 @@ export class AudioEngine {
     const merge = new Tone.Merge(2);
     merge.connect(out);
     // Voix en avant : centre filtré, sur les deux canaux.
-    const vocals = new Tone.Gain(0, 'number');
+    const vocals = new Tone.Gain(0);
     mid.chain(new Tone.Filter(220, 'highpass'), new Tone.Filter(3800, 'lowpass'), vocals);
     vocals.connect(merge, 0, 0);
     vocals.connect(merge, 0, 1);
     // Sans voix : côtés en opposition de phase, plus les graves du centre.
-    const sideG = new Tone.Gain(0, 'number');
-    const inv = new Tone.Gain(-1, 'number');
+    const sideG = new Tone.Gain(0);
+    const inv = new Tone.Gain(-1);
     side.connect(sideG);
     sideG.connect(merge, 0, 0);
     sideG.connect(inv);
     inv.connect(merge, 0, 1);
-    const bass = new Tone.Gain(0, 'number');
+    const bass = new Tone.Gain(0);
     mid.chain(new Tone.Filter(150, 'lowpass'), bass);
     bass.connect(merge, 0, 0);
     bass.connect(merge, 0, 1);
