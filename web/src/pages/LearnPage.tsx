@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CircleExclamationPoint, Info, LoaderCircle, Megaphone } from 'lucide-react';
-import { AudioEngine, type MixerState } from '@/audio/engine';
+import { AudioEngine, type MixerState, type VoiceFocus } from '@/audio/engine';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -109,6 +109,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
   const [rate, setRateState] = useState(() => (doc.levels[levelKey]?.defaultTempoPct ?? 100) / 100);
   const [loop, setLoopState] = useState<LoopState>({ kind: 'off' });
   const [metronome, setMetronomeState] = useState(false);
+  const [voiceFocus, setVoiceFocus] = useState<VoiceFocus>('off');
   const [mixer, setMixer] = useState(defaultMixer);
   const [playing, setPlaying] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -119,6 +120,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
   useEffect(() => engine.setRate(rate), [engine, rate]);
   useEffect(() => engine.setTranspose(transpose), [engine, transpose]);
   useEffect(() => engine.setMetronome(metronome), [engine, metronome]);
+  useEffect(() => engine.setVoiceFocus(voiceFocus), [engine, voiceFocus]);
   useEffect(
     () =>
       engine.subscribe((tick) => {
@@ -306,7 +308,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
   const mixerPanel = videoId ? (
     <YouTubePanel videoId={videoId} engine={engine} rate={rate} onRateSnapped={changeRate} />
   ) : (
-    <TrackMixer stems={stemNames} mixer={mixer} onChange={onMixer} status={audioText} fullMix={doc.meta?.backends?.separation === 'none'} />
+    <TrackMixer stems={stemNames} mixer={mixer} onChange={onMixer} status={audioText} fullMix={doc.meta?.backends?.separation === 'none'} voiceFocus={voiceFocus} onVoiceFocus={setVoiceFocus} />
   );
   const timeline = (
     <ChordTimeline engine={engine} chords={view.chords} sections={doc.sections} onSeek={seek} onEditChord={editFromTimeline} onLoopSection={loopSection} />

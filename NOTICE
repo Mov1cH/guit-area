@@ -37,3 +37,6 @@ Qualité et tests (dev uniquement, non distribués)
 - Playwright / @playwright/test (Apache-2.0), axe-core et @axe-core/playwright (MPL-2.0)
 - GitHub Actions officielles actions/checkout, setup-python, setup-node, cache, upload-artifact (MIT)
 - actionlint (MIT) et ShellCheck (GPL-3.0) : outils de vérification locaux, non inclus
+
+Outil d'export du modèle (engine/tools/export_htdemucs_onnx.py, hors application) : onnx (Apache-2.0),
+onnxruntime (MIT), onnxconverter-common (MIT), huggingface_hub (Apache-2.0).

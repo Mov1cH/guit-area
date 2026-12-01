@@ -182,6 +182,13 @@ export const fr = {
     arpeggioString: 'Corde {n}',
     tracks: 'Pistes',
     fullMix: 'Morceau complet',
+    voiceFocus: {
+      label: 'Voix',
+      off: 'Tout',
+      vocals: 'Voix en avant',
+      novocals: 'Sans voix',
+      hint: 'Approximatif, sans séparation : on garde ou on retire ce qui est au centre du mix (voix, mais aussi souvent la caisse claire ou un solo). Il faut un fichier stéréo.',
+    },
     noSeparation: 'Séparation des instruments non disponible sur cette machine : tu entends le morceau complet.',
     volume: 'Volume {track}',
     mute: 'Couper {track}',

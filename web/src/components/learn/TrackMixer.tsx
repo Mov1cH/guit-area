@@ -1,6 +1,7 @@
 import { AudioLines, AudioWaveform, Drum, Guitar, Headphones, MicVocal, Piano, Volume2, VolumeX } from 'lucide-react';
 import { STEM_NAMES, type StemName } from '@/lib/analysis';
-import type { MixerState } from '@/audio/engine';
+import type { MixerState, VoiceFocus } from '@/audio/engine';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Slider } from '@/components/ui/slider';
 import { Toggle } from '@/components/ui/toggle';
 import { useI18n } from '@/i18n';
@@ -23,10 +24,13 @@ interface Props {
   status?: string | null;
   /** Pas de séparation (meta.backends.separation = none) : `other` = morceau complet. */
   fullMix?: boolean;
+  /** Secours « voix » sans séparation (morceau complet seulement). */
+  voiceFocus?: VoiceFocus;
+  onVoiceFocus?: (v: VoiceFocus) => void;
   className?: string;
 }
 
-export function TrackMixer({ stems, mixer, onChange, status, fullMix, className }: Props) {
+export function TrackMixer({ stems, mixer, onChange, status, fullMix, voiceFocus = 'off', onVoiceFocus, className }: Props) {
   const { t } = useI18n();
   const ordered = STEM_NAMES.filter((n) => stems.includes(n));
   return (
@@ -36,6 +40,25 @@ export function TrackMixer({ stems, mixer, onChange, status, fullMix, className 
       </h2>
       {status && <p className="text-xs text-muted-foreground">{status}</p>}
       {fullMix && <p className="text-xs text-muted-foreground">{t('learn.noSeparation')}</p>}
+      {fullMix && onVoiceFocus && stems.length > 0 && (
+        <div className="flex flex-col gap-1" data-testid="voice-focus">
+          <ToggleGroup
+            type="single"
+            value={voiceFocus}
+            onValueChange={(v) => v && onVoiceFocus(v as VoiceFocus)}
+            aria-label={t('learn.voiceFocus.label')}
+            className="justify-start"
+          >
+            <ToggleGroupItem value="off">{t('learn.voiceFocus.off')}</ToggleGroupItem>
+            <ToggleGroupItem value="vocals">
+              <MicVocal aria-hidden />
+              {t('learn.voiceFocus.vocals')}
+            </ToggleGroupItem>
+            <ToggleGroupItem value="novocals">{t('learn.voiceFocus.novocals')}</ToggleGroupItem>
+          </ToggleGroup>
+          <p className="text-xs text-muted-foreground">{t('learn.voiceFocus.hint')}</p>
+        </div>
+      )}
       <ul className="grid min-h-0 gap-x-6 overflow-y-auto xl:grid-cols-2">
         {ordered.map((name) => {
           const s = mixer[name];

@@ -24,6 +24,13 @@ interface StemNode {
   channel: import('tone').Channel;
 }
 
+/**
+ * Secours sans modèle de séparation (morceau complet, stéréo) : « vocals » garde le centre du mix
+ * filtré sur le registre de la voix (220-3 800 Hz) ; « novocals » retire le centre (effet karaoké)
+ * en gardant les graves. Approximatif : tout ce qui est au centre suit la voix.
+ */
+export type VoiceFocus = 'off' | 'vocals' | 'novocals';
+
 export interface MixerState {
   volume: number; // 0..1
   muted: boolean;
@@ -44,6 +51,9 @@ export class AudioEngine {
   private clickSynth: import('tone').Synth | null = null;
   private lastScheduledBeat = -Infinity;
   private detuneCents = 0;
+  private bus: import('tone').Gain | null = null;
+  private focusGains: Record<'direct' | 'vocals' | 'side' | 'bass', GainNode> | null = null;
+  private focus: VoiceFocus = 'off';
 
   constructor(
     duration: number,
@@ -95,7 +105,7 @@ export class AudioEngine {
     await Promise.all(
       (Object.entries(urls) as [StemName, string][]).map(async ([name, url]) => {
         const buffer = await Tone.ToneAudioBuffer.fromUrl(url);
-        const channel = new Tone.Channel().toDestination();
+        const channel = new Tone.Channel().connect(this.stemBus(Tone));
         const player = new Tone.GrainPlayer({ url: buffer, grainSize: 0.1, overlap: 0.05 }).connect(channel);
         player.playbackRate = this.clock.rate;
         player.detune = this.detuneCents;
@@ -105,6 +115,74 @@ export class AudioEngine {
       }),
     );
     return loaded;
+  }
+
+  /** Bus des pistes → traitement « voix » → sortie (construit une fois). */
+  private stemBus(Tone: ToneModule) {
+    if (this.bus) return this.bus;
+    const ctx = Tone.getContext().rawContext as AudioContext;
+    const bus = new Tone.Gain();
+    const input = ctx.createGain();
+    const out = ctx.createGain();
+    Tone.connect(bus, input);
+    Tone.connect(out, Tone.getDestination());
+    const gain = (v: number) => {
+      const g = ctx.createGain();
+      g.gain.value = v;
+      return g;
+    };
+    const split = ctx.createChannelSplitter(2);
+    const merge = ctx.createChannelMerger(2);
+    input.connect(split);
+    const mid = ctx.createGain();
+    const side = ctx.createGain();
+    const [lm, rm, ls, rs] = [gain(0.5), gain(0.5), gain(0.5), gain(-0.5)];
+    split.connect(lm, 0).connect(mid);
+    split.connect(rm, 1).connect(mid);
+    split.connect(ls, 0).connect(side);
+    split.connect(rs, 1).connect(side);
+    const direct = gain(1);
+    input.connect(direct).connect(out);
+    // Voix en avant : centre filtré, sur les deux canaux.
+    const hp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 220, Q: 0.7 });
+    const lp = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 3800, Q: 0.7 });
+    const vocals = gain(0);
+    mid.connect(hp).connect(lp).connect(vocals);
+    vocals.connect(merge, 0, 0);
+    vocals.connect(merge, 0, 1);
+    // Sans voix : côtés (L-R) en opposition de phase, plus les graves du centre.
+    const sideG = gain(0);
+    const inv = gain(-1);
+    side.connect(sideG);
+    sideG.connect(merge, 0, 0);
+    sideG.connect(inv).connect(merge, 0, 1);
+    const bassLp = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 150, Q: 0.7 });
+    const bass = gain(0);
+    mid.connect(bassLp).connect(bass);
+    bass.connect(merge, 0, 0);
+    bass.connect(merge, 0, 1);
+    merge.connect(out);
+    this.focusGains = { direct, vocals, side: sideG, bass };
+    this.bus = bus;
+    this.applyFocus();
+    return bus;
+  }
+
+  /** Voix en avant / sans voix (secours approximatif sans séparation). */
+  setVoiceFocus(mode: VoiceFocus) {
+    this.focus = mode;
+    this.applyFocus();
+  }
+
+  private applyFocus() {
+    const g = this.focusGains;
+    if (!g) return;
+    const t = g.direct.context.currentTime;
+    const set = (node: GainNode, v: number) => node.gain.setTargetAtTime(v, t, 0.03);
+    set(g.direct, this.focus === 'off' ? 1 : 0);
+    set(g.vocals, this.focus === 'vocals' ? 1.6 : 0);
+    set(g.side, this.focus === 'novocals' ? 1.4 : 0);
+    set(g.bass, this.focus === 'novocals' ? 1 : 0);
   }
 
   /* ───── Abonnement image par image ───── */
@@ -265,6 +343,9 @@ export class AudioEngine {
       channel.dispose();
     }
     this.stems.clear();
+    this.bus?.dispose();
+    this.bus = null;
+    this.focusGains = null;
     this.clickSynth?.dispose();
     this.listeners.clear();
   }
