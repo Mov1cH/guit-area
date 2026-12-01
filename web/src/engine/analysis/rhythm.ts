@@ -72,17 +72,29 @@ export function quantizeBar(onsets: Onsets, grid: number[]): Hits {
   return hits;
 }
 
+/** Part minimale des mesures où une case doit être jouée pour entrer dans le motif. */
+export const CONSENSUS = 0.5;
+
+/**
+ * Motif d'une section : consensus case par case sur ses mesures (une case est gardée si elle est
+ * jouée dans au moins CONSENSUS des mesures non vides). Plus robuste qu'un motif exact le plus
+ * fréquent, qui sur un vrai morceau (attaques bruitées) tombait souvent sur une mesure isolée.
+ */
 export function patternFromBars(bars: Hits[], nSteps: number): Omit<RhythmEntry, 'sectionIndex'> | null {
-  const keyed = bars.filter((b) => b.size > 0).map((b) => [...b.keys()].sort((x, y) => x - y).join(','));
-  if (keyed.length === 0) return null;
-  const counts = new Map<string, number>();
-  for (const k of keyed) counts.set(k, (counts.get(k) ?? 0) + 1);
-  let bestKey = keyed[0];
-  for (const [k, c] of counts) if (c > (counts.get(bestKey) ?? 0)) bestKey = k;
-  const best = bestKey.split(',').map(Number);
-  const chosen = bars.filter((b) => b.size > 0 && [...b.keys()].sort((x, y) => x - y).join(',') === bestKey);
-  const strength = new Map(best.map((s) => [s, mean(chosen.map((b) => b.get(s)![0]))]));
-  const muted = new Map(best.map((s) => [s, mean(chosen.map((b) => (b.get(s)![1] ? 1 : 0))) > 0.5]));
+  const played = bars.filter((b) => b.size > 0);
+  if (played.length === 0) return null;
+  const count = new Array<number>(nSteps).fill(0);
+  for (const b of played) for (const s of b.keys()) if (s >= 0 && s < nSteps) count[s]++;
+  const need = Math.max(1, Math.ceil(CONSENSUS * played.length - 1e-9));
+  let best = count.flatMap((c, s) => (c >= need ? [s] : []));
+  if (best.length === 0) {
+    // aucune case majoritaire : on garde les cases les plus fréquentes
+    const top = Math.max(...count);
+    best = count.flatMap((c, s) => (c === top ? [s] : []));
+  }
+  const hitsAt = (s: number) => played.flatMap((b) => (b.has(s) ? [b.get(s)!] : []));
+  const strength = new Map(best.map((s) => [s, mean(hitsAt(s).map((h) => h[0]))]));
+  const muted = new Map(best.map((s) => [s, mean(hitsAt(s).map((h) => (h[1] ? 1 : 0))) > 0.5]));
   const factor = best.some((s) => s % 2 !== 0) ? 1 : 2;
   const subdivision = Math.floor(nSteps / factor);
   const chars = new Array<string>(subdivision).fill('-');

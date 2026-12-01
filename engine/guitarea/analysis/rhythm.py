@@ -1,7 +1,7 @@
 """Motif rythmique — F-RYT-01.
 
 Attaques détectées sur la guitare (ou la partie harmonique HPSS du mix), quantifiées sur une
-grille de doubles croches par mesure, motif majoritaire par section.
+grille de doubles croches par mesure, motif par consensus case par case dans chaque section.
 Convention du balancier : temps et contretemps = `D`, « e » et « a » des doubles = `U`.
 Si le motif retenu n'a aucune double croche impaire, il est réduit à la croche (subdivision 8 :
 temps = `D`, « et » = `U`). Attaque très bruitée (planéité spectrale élevée) = `x` (étouffé).
@@ -9,6 +9,7 @@ temps = `D`, « et » = `U`). Attaque très bruitée (planéité spectrale élev
 
 from __future__ import annotations
 
+import math
 from collections import Counter
 from dataclasses import dataclass
 
@@ -67,15 +68,25 @@ def quantize_bar(onsets: Onsets, grid: np.ndarray) -> dict[int, tuple[float, boo
     return hits
 
 
+CONSENSUS = 0.5
+
+
 def pattern_from_bars(bars: list[dict[int, tuple[float, bool]]], n_steps: int) -> dict | None:
-    """Motif majoritaire d'un ensemble de mesures, au format du contrat (sans sectionIndex)."""
-    masks = [tuple(sorted(b)) for b in bars if b]
-    if not masks:
+    """Motif d'un ensemble de mesures par consensus case par case (format du contrat, sans sectionIndex).
+
+    Une case est gardée si elle est jouée dans au moins CONSENSUS des mesures non vides.
+    """
+    played = [b for b in bars if b]
+    if not played:
         return None
-    best = Counter(masks).most_common(1)[0][0]
-    chosen = [b for b in bars if tuple(sorted(b)) == best]
-    strength = {s: float(np.mean([b[s][0] for b in chosen])) for s in best}
-    muted = {s: np.mean([b[s][1] for b in chosen]) > 0.5 for s in best}
+    count = Counter(s for b in played for s in b if 0 <= s < n_steps)
+    need = max(1, math.ceil(CONSENSUS * len(played) - 1e-9))
+    best = sorted(s for s, c in count.items() if c >= need)
+    if not best:
+        top = max(count.values())
+        best = sorted(s for s, c in count.items() if c == top)
+    strength = {s: float(np.mean([b[s][0] for b in played if s in b])) for s in best}
+    muted = {s: np.mean([b[s][1] for b in played if s in b]) > 0.5 for s in best}
     sixteenth = any(s % 2 for s in best)
     factor = 1 if sixteenth else 2
     subdivision = n_steps // factor
