@@ -10,7 +10,7 @@ import {
   tid,
 } from './helpers';
 
-// Écran d'apprentissage sur le morceau de démo (VITE_USE_FIXTURE=1) :
+// Écran d'apprentissage sur le morceau de démo (intégré au mode navigateur) :
 // F-NIV-01/04/05 (niveaux, touches 1-4), F-LEC-01..05 (lecture, boucle, vitesse), F-ANA-08 (accord courant).
 
 /** Ce qui doit changer d'un niveau à l'autre : capo, accord courant et suivant. */

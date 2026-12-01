@@ -1,87 +1,24 @@
 /**
  * Client typé de l'API du moteur (docs/analysis-schema.md § API du moteur).
  * Avec VITE_USE_FIXTURE=1, toutes les requêtes sont servies par src/mocks/fixtureApi.ts.
+ * Mode d'analyse : VITE_ANALYSIS_MODE=browser (défaut, tout dans le navigateur, src/lib/localApi.ts)
+ * ou `server` (moteur Python, API HTTP ci-dessous).
  */
 import {
   songHash,
   type AnalysisDocument,
-  type ChordPatch,
   type CreateJobResponse,
   type Job,
   type SongSummary,
-  type StemName,
 } from './analysis';
 import { fixtureApi } from '@/mocks/fixtureApi';
+import { localApi } from './localApi';
+import { ApiError, errorCodeFromStatus, validateAudioFile, type Api } from './apiCore';
 
 export const USE_FIXTURE = import.meta.env.VITE_USE_FIXTURE === '1';
-export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
-export const ACCEPTED_EXTENSIONS = ['mp3', 'wav', 'flac', 'm4a', 'ogg'] as const;
-export const ACCEPT_ATTRIBUTE = '.mp3,.wav,.flac,.m4a,.ogg,audio/mpeg,audio/wav,audio/x-wav,audio/flac,audio/mp4,audio/x-m4a,audio/ogg';
-
-/** Clé i18n (errors.*) décrivant l'erreur pour l'utilisateur. */
-export type ErrorCode = 'badFormat' | 'tooBig' | 'consent' | 'drm' | 'tooLong' | 'network' | 'notFound' | 'generic';
-
-export class ApiError extends Error {
-  constructor(
-    public code: ErrorCode,
-    public status = 0,
-    detail?: string,
-    /** Code brut du moteur (`drm`, `too_long`…), si fourni. */
-    public engineCode?: string,
-  ) {
-    super(detail ?? code);
-    this.name = 'ApiError';
-  }
-}
-
-/** Codes d'erreur d'import renvoyés par le moteur (`{ detail, code }`, docs/analysis-schema.md). */
-const ENGINE_CODES: Record<string, ErrorCode> = {
-  too_large: 'tooBig',
-  too_long: 'tooLong',
-  drm: 'drm',
-  unsupported_format: 'badFormat',
-  unreadable: 'badFormat',
-  decode_failed: 'badFormat',
-};
-
-export function errorCodeFromEngine(code: string | null | undefined): ErrorCode | null {
-  return code ? (ENGINE_CODES[code] ?? null) : null;
-}
-
-/**
- * Repli quand aucun `code` n'est fourni : le champ `error` d'un job ne contient que le message
- * lisible (FR) du moteur. On reconnaît aussi les codes eux-mêmes s'ils apparaissent dans le texte.
- */
-export function errorCodeFromMessage(msg: string | null | undefined): ErrorCode {
-  const m = (msg ?? '').toLowerCase();
-  const fromCode = Object.keys(ENGINE_CODES).find((c) => m.includes(c));
-  if (fromCode) return ENGINE_CODES[fromCode];
-  if (/drm|chiffr|protég|protect|encrypt/.test(m)) return 'drm';
-  if (/trop long|too long|15 minutes|durée maximale/.test(m)) return 'tooLong';
-  if (/volumineux|too large|100 mo/.test(m)) return 'tooBig';
-  if (/format|codec|illisible|décodage|unsupported|decode/.test(m)) return 'badFormat';
-  if (/usage personnel|personal|consent/.test(m)) return 'consent';
-  return 'generic';
-}
-
-export function errorCodeFromStatus(status: number, detail?: string, code?: string | null): ErrorCode {
-  const known = errorCodeFromEngine(code);
-  if (known) return known;
-  const fromMsg = errorCodeFromMessage(detail);
-  if (status === 400) return fromMsg === 'generic' ? 'consent' : fromMsg;
-  if (status === 404) return 'notFound';
-  if (status === 413) return fromMsg === 'tooLong' ? 'tooLong' : 'tooBig';
-  if (status === 415) return fromMsg === 'generic' ? 'badFormat' : fromMsg;
-  return fromMsg;
-}
-
-/** Vérification locale avant envoi (format + taille). */
-export function validateAudioFile(file: { name: string; size: number }): ErrorCode | null {
-  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-  if (!(ACCEPTED_EXTENSIONS as readonly string[]).includes(ext)) return 'badFormat';
-  if (file.size > MAX_UPLOAD_BYTES) return 'tooBig';
-  return null;
-}
+export type AnalysisMode = 'browser' | 'server';
+export const ANALYSIS_MODE: AnalysisMode = import.meta.env.VITE_ANALYSIS_MODE === 'server' ? 'server' : 'browser';
+export * from './apiCore';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -104,17 +41,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
-}
-
-export interface Api {
-  createJob(file: File, personalUseConfirmed: boolean): Promise<CreateJobResponse>;
-  getJob(id: string): Promise<Job>;
-  cancelJob(id: string): Promise<void>;
-  listSongs(): Promise<SongSummary[]>;
-  getSong(id: string): Promise<AnalysisDocument>;
-  patchChord(id: string, patch: ChordPatch): Promise<AnalysisDocument>;
-  deleteSong(id: string): Promise<void>;
-  stemUrl(id: string, name: StemName): string | null;
 }
 
 export const httpApi: Api = {
@@ -141,4 +67,4 @@ export const httpApi: Api = {
   stemUrl: (id, name) => `/api/songs/${encodeURIComponent(songHash(id))}/stems/${name}`,
 };
 
-export const api: Api = USE_FIXTURE ? fixtureApi : httpApi;
+export const api: Api = USE_FIXTURE ? fixtureApi : ANALYSIS_MODE === 'server' ? httpApi : localApi;

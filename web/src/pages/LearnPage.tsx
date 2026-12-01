@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CircleExclamationPoint, Info, LoaderCircle, Megaphone } from 'lucide-react';
-import { AudioEngine, type MixerState } from '@/audio/engine';
+import { AudioEngine, type MixerState, type VoiceFocus } from '@/audio/engine';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -16,11 +16,14 @@ import { NowNextPanel } from '@/components/learn/NowNextPanel';
 import { RhythmPanel } from '@/components/learn/RhythmPanel';
 import { ShortcutsHelp } from '@/components/learn/ShortcutsHelp';
 import { TrackMixer } from '@/components/learn/TrackMixer';
+import { YouTubePanel } from '@/components/learn/YouTubePanel';
+import { videoIdFromSongId } from '@/lib/youtube';
+import { needsReloadForEmbed } from '@/lib/youtubePlayer';
 import { CountInSwitch, TransportBar, TransposeControl } from '@/components/learn/TransportBar';
 import { useLocalState } from '@/hooks/useLocalState';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { minWidth } from '@/lib/breakpoints';
-import { api, ApiError, USE_FIXTURE, type ErrorCode } from '@/lib/api';
+import { ANALYSIS_MODE, api, ApiError, USE_FIXTURE, type ErrorCode } from '@/lib/api';
 import { STEM_NAMES, type AnalysisDocument, type LevelKey, type Section, type StemName } from '@/lib/analysis';
 import { clampTranspose, diatonicChords } from '@/lib/music';
 import { shortcutFor, isTypingTarget } from '@/lib/shortcuts';
@@ -28,7 +31,7 @@ import { nextLoopState, SPEED_MAX, SPEED_MIN, type LoopState } from '@/lib/trans
 import { buildLevelView } from '@/lib/view';
 import { useI18n } from '@/i18n';
 
-type AudioStatus = 'demo' | 'loading' | 'ready' | 'error';
+type AudioStatus = 'demo' | 'missing' | 'loading' | 'ready' | 'error';
 
 const defaultMixer = (): Record<StemName, MixerState> =>
   Object.fromEntries(STEM_NAMES.map((n) => [n, { volume: n === 'guitar' ? 1 : 0.8, muted: false, solo: false }])) as Record<StemName, MixerState>;
@@ -40,12 +43,17 @@ export function LearnPage() {
   const { t } = useI18n();
   const [doc, setDoc] = useState<AnalysisDocument | null>(null);
   const [loadError, setLoadError] = useState<ErrorCode | null>(null);
+  // Leçon d'une vidéo : le lecteur YouTube exige un document sans isolation (COEP) → rechargement complet.
+  const reloadForEmbed = !!videoIdFromSongId(songId) && needsReloadForEmbed();
+  useEffect(() => {
+    if (reloadForEmbed) window.location.reload();
+  }, [reloadForEmbed]);
 
   useEffect(() => {
     let alive = true;
     setDoc(null);
     setLoadError(null);
-    if (songId === 'demo' && !USE_FIXTURE) {
+    if (songId === 'demo' && !USE_FIXTURE && ANALYSIS_MODE === 'server') {
       setLoadError('notFound');
       return;
     }
@@ -73,7 +81,7 @@ export function LearnPage() {
       </main>
     );
   }
-  if (!doc) {
+  if (!doc || reloadForEmbed) {
     return (
       <main id="main" data-testid="learn-screen" className="flex flex-1 items-center justify-center gap-3 text-muted-foreground" aria-busy="true">
         <LoaderCircle className="size-6 animate-spin" aria-hidden />
@@ -101,6 +109,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
   const [rate, setRateState] = useState(() => (doc.levels[levelKey]?.defaultTempoPct ?? 100) / 100);
   const [loop, setLoopState] = useState<LoopState>({ kind: 'off' });
   const [metronome, setMetronomeState] = useState(false);
+  const [voiceFocus, setVoiceFocus] = useState<VoiceFocus>('off');
   const [mixer, setMixer] = useState(defaultMixer);
   const [playing, setPlaying] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -111,6 +120,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
   useEffect(() => engine.setRate(rate), [engine, rate]);
   useEffect(() => engine.setTranspose(transpose), [engine, transpose]);
   useEffect(() => engine.setMetronome(metronome), [engine, metronome]);
+  useEffect(() => engine.setVoiceFocus(voiceFocus), [engine, voiceFocus]);
   useEffect(
     () =>
       engine.subscribe((tick) => {
@@ -128,13 +138,16 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
     const urls = Object.fromEntries(
       doc.stems.map((s) => [s.name, api.stemUrl(songId, s.name)]).filter(([, u]) => u),
     ) as Partial<Record<StemName, string>>;
-    if (!Object.keys(urls).length) return setAudioStatus('demo');
+    // Sans piste : démo (pas d'audio prévu) ou morceau local dont l'audio n'a pas pu être gardé (quota).
+    // Vidéo sans pistes séparées : le son vient du lecteur YouTube.
+    if (doc.source?.kind === 'youtube-tab' && !doc.stems.length) return setAudioStatus('ready');
+    if (!Object.keys(urls).length) return setAudioStatus(songId === 'demo' || USE_FIXTURE || ANALYSIS_MODE === 'server' ? 'demo' : 'missing');
     setAudioStatus('loading');
     engine
       .loadStems(urls, mixerRef.current)
       .then(() => setAudioStatus('ready'))
       .catch(() => setAudioStatus('error'));
-  }, [engine, doc.stems, songId]);
+  }, [engine, doc.stems, doc.source, songId]);
 
   const onMixer = useCallback(
     (name: StemName, s: MixerState) => {
@@ -272,7 +285,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
 
   /* ───── rendu ───── */
   const audioText =
-    audioStatus === 'demo' ? t('learn.demoBadge') : audioStatus === 'loading' ? t('learn.audioLoading') : audioStatus === 'error' ? t('learn.audioError') : null;
+    audioStatus === 'demo' ? t('learn.demoBadge') : audioStatus === 'missing' ? t('learn.audioMissing') : audioStatus === 'loading' ? t('learn.audioLoading') : audioStatus === 'error' ? t('learn.audioError') : null;
   const warnings = (view.level?.warnings ?? []).map((w) => t(`learn.warnings.${w}`)).filter((w) => !w.startsWith('learn.'));
 
   const nowNext = (
@@ -292,7 +305,23 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
   const arpPanel = advancedVisible ? (
     <ArpeggioPanel engine={engine} arpeggios={arpeggios} chords={view.chords} sections={doc.sections} tempo={doc.tempo} />
   ) : null;
-  const mixerPanel = <TrackMixer stems={stemNames} mixer={mixer} onChange={onMixer} status={audioText} fullMix={doc.meta?.backends?.separation === 'none'} className="h-full" />;
+  const videoId = doc.source?.kind === 'youtube-tab' ? doc.source.videoId : undefined;
+  const trackMixer = (
+    <TrackMixer stems={stemNames} mixer={mixer} onChange={onMixer} status={audioText} fullMix={doc.meta?.backends?.separation === 'none'} voiceFocus={voiceFocus} onVoiceFocus={setVoiceFocus} />
+  );
+  const youtubeSeparated = !!videoId && doc.stems.length > 0;
+  const mixerPanel = videoId ? (
+    youtubeSeparated ? (
+      <div className="flex flex-col gap-4">
+        <YouTubePanel videoId={videoId} engine={engine} rate={rate} onRateSnapped={changeRate} muted />
+        {trackMixer}
+      </div>
+    ) : (
+      <YouTubePanel videoId={videoId} engine={engine} rate={rate} onRateSnapped={changeRate} />
+    )
+  ) : (
+    trackMixer
+  );
   const timeline = (
     <ChordTimeline engine={engine} chords={view.chords} sections={doc.sections} onSeek={seek} onEditChord={editFromTimeline} onLoopSection={loopSection} />
   );
@@ -320,10 +349,10 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
       <ChordAnnouncer engine={engine} chords={view.chords} enabled={announce} />
 
       {/* En-tête du morceau */}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 pt-3 lg:px-6">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b px-4 pb-3 pt-4 lg:px-6">
         <div className="min-w-0 flex-1 basis-60">
-          <h1 className="truncate text-h3">{doc.song.title}</h1>
-          <p className="font-mono text-sm text-muted-foreground">
+          <h1 className="truncate font-display text-h2 font-semibold md:text-h1">{doc.song.title}</h1>
+          <p className="font-mono text-sm text-primary-text">
             <span className="sr-only">{t('learn.key')} </span>
             {doc.key.tonic} {doc.key.mode === 'major' ? t('learn.keyMajor') : t('learn.keyMinor')} · {Math.round(doc.tempo.bpm)} {t('learn.bpm')} ·{' '}
             {doc.tempo.timeSignature}
@@ -339,7 +368,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
       </div>
 
       {(warnings.length > 0 || !view.level || levelKey === 'beginner') && (
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-2 text-sm text-muted-foreground lg:px-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-3 text-sm text-muted-foreground lg:px-6">
           {!view.level && (
             <span className="flex items-center gap-2">
               <Info className="size-4 shrink-0 text-primary-text" aria-hidden />
@@ -365,13 +394,13 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
 
       {isMd ? (
         <>
-          <div className="grid min-h-0 flex-1 gap-3 px-4 py-3 md:grid-cols-2 lg:px-6 xl:grid-cols-learn xl:grid-rows-fill">
+          <div className="grid min-h-0 flex-1 gap-x-8 gap-y-4 px-4 py-4 md:grid-cols-2 lg:px-6 xl:grid-cols-learn xl:grid-rows-fill">
             <div className="min-h-0">{nowNext}</div>
-            <div className="flex min-h-0 flex-col gap-3 xl:overflow-y-auto">
+            <div className="flex min-h-0 flex-col divide-y xl:overflow-y-auto [&>*:first-child]:pt-0 [&>*]:py-3">
               {rhythmPanel}
               {arpPanel}
+              {mixerPanel}
             </div>
-            <div className="min-h-0 md:col-span-2 xl:col-span-1">{mixerPanel}</div>
           </div>
           <div className="px-4 pb-2 lg:px-6">{timeline}</div>
           <div className="sticky bottom-0 z-30">
@@ -387,7 +416,7 @@ function LearnView({ doc, songId, onDoc }: { doc: AnalysisDocument; songId: stri
               <TabsTrigger value="arpeggio" disabled={!advancedVisible}>
                 {t('learn.tabs.arpeggio')}
               </TabsTrigger>
-              <TabsTrigger value="tracks">{t('learn.tabs.tracks')}</TabsTrigger>
+              <TabsTrigger value="tracks">{videoId ? t('youtube.videoTitle') : t('learn.tabs.tracks')}</TabsTrigger>
             </TabsList>
             <TabsContent value="chords" className="flex flex-col gap-3">
               {nowNext}

@@ -19,7 +19,7 @@ export function AppHeader() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-btn-md min-w-touch font-mono"
+            className="h-btn-md min-w-touch font-display text-base uppercase tracking-label"
             onClick={() => setLocale(locale === 'fr' ? 'en' : 'fr')}
             aria-label={`${locale === 'fr' ? 'EN' : 'FR'} — ${t('app.language')} : ${locale === 'fr' ? 'English' : 'Français'}`}
           >

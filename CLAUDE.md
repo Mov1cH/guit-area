@@ -15,7 +15,10 @@ Python 3.11 + FastAPI + Demucs + madmom + Basic Pitch (moteur, `engine/`).
 - Icônes Lucide uniquement, jamais d'emoji. Check-list Pre-Delivery avant de livrer un écran.
 
 ## Conformité (obligatoire)
-- Aucun import par lien YouTube/Spotify/streaming, pas de yt-dlp.
+- Aucun téléchargement ni import de fichier depuis YouTube/Spotify/streaming, pas de yt-dlp ni de proxy.
+  Seule exception (décision du 01/12/2026) : l'écoute de l'onglet pendant la lecture dans le lecteur
+  YouTube officiel (docs/plan-import-youtube.md §3.3). Décision du porteur (01/12/2026, site à usage personnel) :
+  séparation des pistes autorisée sur cette capture, pistes gardées dans le navigateur uniquement.
 - Déclaration d'usage personnel avant chaque analyse. Audio traité en local.
 - Toute nouvelle dépendance : licence ajoutée dans NOTICE.
 

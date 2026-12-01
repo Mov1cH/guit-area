@@ -125,7 +125,9 @@ jobs:
       run:
         working-directory: web
     env:
-      VITE_USE_FIXTURE: "1"
+      # Même build que playwright.config.ts (lot 8) : analyse dans le navigateur, sans fixture.
+      VITE_USE_FIXTURE: "0"
+      VITE_ANALYSIS_MODE: browser
       E2E_SKIP_BUILD: "1"
     steps:
       - uses: actions/checkout@v4
@@ -137,7 +139,7 @@ jobs:
       - run: npm ci
       - name: Navigateur Chromium
         run: npx playwright install --with-deps chromium
-      - name: Build en mode fixture
+      - name: Build en mode navigateur
         run: npm run build
       - name: Playwright
         run: npx playwright test

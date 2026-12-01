@@ -18,15 +18,25 @@ Interface (web/)
 - Lucide / lucide-react (ISC), Tone.js (MIT)
 - alphaTab (MPL-2.0), SVGuitar (MIT) — prévus hors MVP, non utilisés pour l'instant
   (tablature et diagrammes : SVG maison)
-- Polices auto-hébergées via @fontsource (paquets MIT) : Plus Jakarta Sans, JetBrains Mono,
-  Righteous (SIL OFL 1.1)
+- Polices auto-hébergées via @fontsource (paquets MIT) : Instrument Sans, Barlow Condensed,
+  JetBrains Mono (SIL OFL 1.1)
 - Outils de développement : TypeScript (Apache-2.0), Vitest (MIT), Testing Library (MIT),
   jsdom (MIT), ESLint (MIT), typescript-eslint (MIT), PostCSS & Autoprefixer (MIT)
 - Tests e2e (lot 4) : @playwright/test (Apache-2.0), @axe-core/playwright et axe-core (MPL-2.0)
+- Tests du stockage local (lot 8) : fake-indexeddb 6.2.8 (Apache-2.0), dev uniquement
+- Moteur d'analyse dans le navigateur (lot 8, web/src/engine) : fft.js 4.0.4 (MIT),
+  onnxruntime-web 1.31.1 (MIT) pour la séparation optionnelle ; le modèle Demucs/htdemucs
+  converti en ONNX (MIT, poids Meta) n'est pas distribué : téléchargé après consentement
+- Outil de parité (web/scripts) : tsx 4.23.15 (MIT) ; onnx (Apache-2.0, Python) pour
+  générer les faux modèles de test
 - Image Docker : nginx (BSD-2-Clause), Node.js (MIT) pour la construction
+- Hébergement statique (lot 8) : Vercel, offre gratuite (service, aucun code tiers inclus)
 
 Qualité et tests (dev uniquement, non distribués)
 - pytest (MIT), Ruff (MIT), mir_eval (MIT), httpx (BSD-3)
 - Playwright / @playwright/test (Apache-2.0), axe-core et @axe-core/playwright (MPL-2.0)
 - GitHub Actions officielles actions/checkout, setup-python, setup-node, cache, upload-artifact (MIT)
 - actionlint (MIT) et ShellCheck (GPL-3.0) : outils de vérification locaux, non inclus
+
+Outil d'export du modèle (engine/tools/export_htdemucs_onnx.py, hors application) : onnx (Apache-2.0),
+onnxruntime (MIT), onnxconverter-common (MIT), huggingface_hub (Apache-2.0).

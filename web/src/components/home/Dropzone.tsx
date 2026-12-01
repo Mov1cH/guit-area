@@ -40,8 +40,8 @@ export function Dropzone({ file, onFile, invalid, describedBy }: Props) {
       onDragLeave={() => setOver(false)}
       onDrop={onDrop}
       className={cn(
-        'flex min-h-dropzone flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed p-6 text-center transition-colors duration-fast',
-        over ? 'border-action bg-muted' : 'border-border-strong bg-raised',
+        'flex min-h-dropzone flex-col items-center justify-center gap-3 rounded-md border p-6 text-center transition-colors duration-fast',
+        over ? 'border-action bg-muted' : 'border-border-strong bg-background hover:border-foreground',
         invalid && 'border-destructive',
       )}
     >
@@ -60,10 +60,10 @@ export function Dropzone({ file, onFile, invalid, describedBy }: Props) {
       />
       {file ? (
         <>
-          <FileMusic className="size-10 text-action-text" aria-hidden />
+          <FileMusic className="size-8 text-primary-text" aria-hidden />
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('home.selected')}</p>
-            <p className="break-all font-semibold">{file.name}</p>
+            <p className="label-caps text-muted-foreground">{t('home.selected')}</p>
+            <p className="break-all font-display text-h2 font-semibold">{file.name}</p>
             <p className="font-mono text-sm text-muted-foreground">{formatSize(file.size)}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-2">
@@ -79,10 +79,10 @@ export function Dropzone({ file, onFile, invalid, describedBy }: Props) {
         </>
       ) : (
         <>
-          <Upload className={cn('size-10 transition-colors duration-fast', over ? 'text-action-text' : 'text-primary-text')} aria-hidden />
-          <p className="text-h3">{over ? t('home.dropActive') : t('home.dropTitle')}</p>
+          <p className="font-display text-h2 font-semibold uppercase">{over ? t('home.dropActive') : t('home.dropTitle')}</p>
           <p className="text-sm text-muted-foreground">{t('home.dropOr')}</p>
-          <Button type="button" variant="default" onClick={open} aria-describedby={describedBy}>
+          <Button type="button" variant="outline" onClick={open} aria-describedby={describedBy}>
+            <Upload aria-hidden />
             {t('home.browse')}
           </Button>
           <p className="text-sm text-muted-foreground">{t('home.dropHint')}</p>
