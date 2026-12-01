@@ -5,12 +5,14 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FretboardBand } from '@/components/brand/FretboardBand';
 import { Progress } from '@/components/ui/progress';
-import { api, ApiError, errorCodeFromMessage, type ErrorCode } from '@/lib/api';
+import { ANALYSIS_MODE, api, ApiError, errorCodeFromMessage, USE_FIXTURE, type ErrorCode } from '@/lib/api';
 import { JOB_STEPS, songHash, type Job } from '@/lib/analysis';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
-const POLL_MS = 1000;
+const IN_BROWSER = ANALYSIS_MODE === 'browser' && !USE_FIXTURE;
+/** En mode navigateur, l'état du job est en mémoire : on le lit plus souvent pour une progression fluide. */
+const POLL_MS = IN_BROWSER ? 250 : 1000;
 
 export function formatEta(sec: number): string {
   if (sec < 60) return `${Math.max(1, Math.round(sec))} s`;
@@ -70,6 +72,18 @@ export function AnalysisPage() {
   const pct = Math.round((job?.progress ?? 0) * 100);
   const steps = job?.steps?.length ? job.steps : JOB_STEPS.map((name) => ({ name, status: 'pending', progress: 0 }));
   const done = job?.status === 'done';
+  const running = !error && !done && job?.status !== 'cancelled';
+
+  // L'analyse vit dans cet onglet : prévenir avant de le fermer en cours de route.
+  useEffect(() => {
+    if (!IN_BROWSER || !running) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [running]);
 
   return (
     <main id="main" className="mx-auto w-full max-w-content flex-1 px-4 lg:px-6">
@@ -78,6 +92,7 @@ export function AnalysisPage() {
           <div className="flex flex-col gap-3">
             <h1 className="display-tight text-display font-bold uppercase">{t('analysis.title')}</h1>
             <p className="max-w-prose text-lg text-muted-foreground">{done ? t('analysis.done') : t('analysis.subtitle')}</p>
+            {IN_BROWSER && running && <p className="label-caps text-primary-text">{t('analysis.keepTab')}</p>}
           </div>
 
           {error ? (

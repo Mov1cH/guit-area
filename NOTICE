@@ -23,7 +23,9 @@ Interface (web/)
 - Outils de développement : TypeScript (Apache-2.0), Vitest (MIT), Testing Library (MIT),
   jsdom (MIT), ESLint (MIT), typescript-eslint (MIT), PostCSS & Autoprefixer (MIT)
 - Tests e2e (lot 4) : @playwright/test (Apache-2.0), @axe-core/playwright et axe-core (MPL-2.0)
+- Tests du stockage local (lot 8) : fake-indexeddb 6.2.8 (Apache-2.0), dev uniquement
 - Image Docker : nginx (BSD-2-Clause), Node.js (MIT) pour la construction
+- Hébergement statique (lot 8) : Vercel, offre gratuite (service, aucun code tiers inclus)
 
 Qualité et tests (dev uniquement, non distribués)
 - pytest (MIT), Ruff (MIT), mir_eval (MIT), httpx (BSD-3)
