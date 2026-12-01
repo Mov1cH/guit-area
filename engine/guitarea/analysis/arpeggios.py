@@ -57,7 +57,7 @@ def remove_ghosts(notes: list[Note]) -> list[Note]:
     return kept
 
 
-def _groups(notes: list[Note]) -> list[list[Note]]:
+def note_groups(notes: list[Note]) -> list[list[Note]]:
     groups: list[list[Note]] = []
     for n in sorted(notes, key=lambda n: n.start):
         if groups and n.start - groups[-1][0].start < CHORD_WINDOW:
@@ -71,7 +71,7 @@ def picking_pattern(notes: list[Note]) -> str | None:
     """Motif de doigts (`p-i-m-a-m-i`) pour une mesure de notes ; None si gratté ou trop peu de notes."""
     if len(notes) < MIN_NOTES:
         return None
-    groups = _groups(notes)
+    groups = note_groups(notes)
     if sum(len(g) >= 3 for g in groups) / len(groups) > MAX_POLYPHONY_RATIO:
         return None
     bass = min(n.pitch for n in notes)

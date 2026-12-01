@@ -14,7 +14,7 @@ from typing import Any
 
 from . import config
 from .analysis.arpeggios import basic_pitch_available
-from .analysis.separation import demucs_available
+from .analysis.separation import demucs_available, separation_ready
 from .errors import AnalysisCancelled, GuitAreaError
 
 log = logging.getLogger(__name__)
@@ -41,7 +41,7 @@ class Job:
     cancel_event: threading.Event = field(default_factory=threading.Event)
 
     def __post_init__(self) -> None:
-        heavy = demucs_available() and self.use_separation is not False
+        heavy = separation_ready() if self.use_separation is None else (self.use_separation and demucs_available())
         self.weights = _WEIGHTS_DEMUCS if heavy else _WEIGHTS_FAST
         # Estimation initiale : ~0,25 s/s d'audio sans Demucs, ~1 s/s avec (CPU).
         self.estimate_sec = self.duration_sec * (1.0 if heavy else 0.25) + (30 if basic_pitch_available() else 3)

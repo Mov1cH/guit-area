@@ -30,7 +30,7 @@ Conventions :
   "key": { "tonic": "G", "mode": "major|minor", "confidence": 0.81 },
   "sections": [ { "label": "intro|verse|chorus|bridge|outro|section", "start": 0, "end": 12.4 } ],
   "chords": [ { "start": 12.4, "end": 14.9, "symbol": "Em7", "confidence": 0.74, "userEdited": false } ],
-  "rhythm": [ { "sectionIndex": 0, "subdivision": 8, "pattern": "D-DU-UDU", "accents": [0, 4] } ],
+  "rhythm": [ { "sectionIndex": 0, "subdivision": 8, "pattern": "D-DU-UDU", "accents": [0, 4], "style": "strum" } ],
   "arpeggios": [ { "sectionIndex": 1, "pickingPattern": "p-i-m-a-m-i", "midiRef": "guitar.mid" } ],
   "levels": { "beginner": Level, "easy": Level, "intermediate": Level, "advanced": Level },
   "meta": { "engineVersion": "0.1.0", "analysisSec": 182.4,
@@ -39,8 +39,18 @@ Conventions :
 }
 ```
 
+`rhythm[].style` (F-ARP-01, ajout rétrocompatible, optionnel) : `strum` (section grattée), `arpeggio`
+(section jouée en arpèges) ou `null`/absent si indéterminé (trop peu d'attaques). Le `pattern` donne
+toujours les positions d'attaque ; en arpège, le doigté est dans `arpeggios[]`.
+
+`sections[].label` (F-ANA-05) : `chorus` = bloc répété le plus répété et le plus fort ; `verse` = autre bloc
+répété apparaissant le plus tôt ; `intro`/`outro` = bloc unique en tête/fin ; `bridge` = bloc unique après
+le premier refrain ; `section` = le reste.
+
 `meta.backends` (dictionnaire ouvert, valeurs informatives) :
 - `separation` : `demucs:htdemucs_6s` ou `none` (pas de séparation : seul le stem `other` = mix est fourni) ;
+  `device` : `cuda`, `mps` ou `cpu` quand Demucs a tourné ;
+- `style` : `basic-pitch` (notes transcrites) ou `onset-polyphony` (analyse des attaques) ;
 - `beats` : `librosa` ou `madmom` ; `chords` : `librosa-hmm` ;
 - `arpeggios` : `basic-pitch` ou `none` (`arpeggios: []`) ;
 - `levels` : `guitarea.levels`, `none` (module absent) ou `error` (échec : `levels: {}`).
@@ -85,7 +95,7 @@ faute de document complet).
 | GET | `/api/songs/{hash}/stems/{name}` | piste audio (Opus/OGG, repli WAV) |
 | PATCH | `/api/songs/{hash}/chords` | `{ index, symbol }` → document mis à jour (`userEdited: true`, niveaux régénérés) ; 422 si symbole ou index invalide |
 | DELETE | `/api/songs/{hash}` | suppression du morceau et de ses pistes (204) |
-| GET | `/api/health` | `{ status, engineVersion, separation, transcription }` (backends optionnels disponibles) |
+| GET | `/api/health` | `{ status, engineVersion, separation, separationReady, transcription }` (Demucs installé / poids présents, Basic Pitch installé) |
 
 Étapes (`steps[].name`) dans l'ordre : `decode`, `separate`, `tempo`, `key`, `chords`, `rhythm`, `arpeggios`, `levels`, `encode`.
 

@@ -3,12 +3,15 @@
 Backend principal : Demucs `htdemucs_6s` (extra `[separation]`).
 Repli sans Demucs : aucun stem séparé, seul `other` = le mix complet ;
 l'analyse se fait alors sur le mix (meta.backends.separation = "none").
+En mode automatique, Demucs n'est utilisé que si ses poids sont déjà présents
+(`python -m guitarea.models download`) : aucun téléchargement caché pendant une analyse.
+Périphérique : GUITAREA_DEVICE, sinon cuda > mps (Apple Silicon) > cpu ; repli CPU en cas d'échec.
 """
 
 from __future__ import annotations
 
-import importlib.util
 import logging
+import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -25,6 +28,7 @@ DEMUCS_MODEL = "htdemucs_6s"
 class SeparationResult:
     stems: dict[str, Path] = field(default_factory=dict)
     backend: str = "none"
+    device: str | None = None
 
     @property
     def separated(self) -> bool:
@@ -32,7 +36,36 @@ class SeparationResult:
 
 
 def demucs_available() -> bool:
-    return importlib.util.find_spec("demucs") is not None and importlib.util.find_spec("torch") is not None
+    """Demucs et torch sont installés (les poids peuvent manquer)."""
+    from ..models import demucs_installed
+
+    return demucs_installed()
+
+
+def separation_ready() -> bool:
+    """Demucs installé et poids htdemucs_6s présents en local."""
+    from ..models import demucs_weights_present
+
+    try:
+        return demucs_weights_present()
+    except Exception:  # torch cassé, liste distante illisible…
+        log.exception("Vérification des poids Demucs impossible")
+        return False
+
+
+def select_device() -> str:
+    """GUITAREA_DEVICE si défini, sinon cuda > mps > cpu."""
+    forced = os.environ.get("GUITAREA_DEVICE", "").strip().lower()
+    if forced:
+        return forced
+    import torch
+
+    if torch.cuda.is_available():
+        return "cuda"
+    mps = getattr(torch.backends, "mps", None)
+    if mps is not None and mps.is_available():
+        return "mps"
+    return "cpu"
 
 
 @lru_cache(maxsize=1)
@@ -44,7 +77,9 @@ def _load_model(name: str):  # pragma: no cover - dépend des poids télécharg�
     return model
 
 
-def _run_demucs(mix_wav: Path, out_dir: Path, progress: Callable[[float], None]) -> dict[str, Path]:
+def _run_demucs(mix_wav: Path, out_dir: Path, progress: Callable[[float], None],
+                device: str = "cpu") -> dict[str, Path]:
+    os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")  # opérations absentes de MPS → CPU
     import torch
     from demucs.apply import apply_model
 
@@ -57,9 +92,9 @@ def _run_demucs(mix_wav: Path, out_dir: Path, progress: Callable[[float], None])
     ref = wav.mean(0)
     mean, std = ref.mean(), ref.std() + 1e-8
     with torch.no_grad():
-        sources = apply_model(model, ((wav - mean) / std)[None], device="cpu", split=True,
+        sources = apply_model(model, ((wav - mean) / std)[None], device=device, split=True,
                               overlap=0.25, progress=False)[0]
-    sources = sources * std + mean
+    sources = sources.cpu() * std + mean
     progress(0.9)
     out_dir.mkdir(parents=True, exist_ok=True)
     stems = {}
@@ -76,15 +111,18 @@ def separate(
     use_separation: bool | None = None,
     progress: Callable[[float], None] = lambda f: None,
 ) -> SeparationResult:
-    """Sépare le mix. `use_separation=None` : auto (Demucs si installé)."""
-    want = demucs_available() if use_separation is None else use_separation
-    if want:
-        if not demucs_available():
-            log.warning("Séparation demandée mais Demucs n'est pas installé : repli sur le mix.")
-        else:
+    """Sépare le mix. `use_separation=None` : auto (Demucs si installé et poids présents)."""
+    want = separation_ready() if use_separation is None else use_separation
+    if want and not demucs_available():
+        log.warning("Séparation demandée mais Demucs n'est pas installé : repli sur le mix.")
+    elif want:
+        device = select_device()
+        for dev in dict.fromkeys([device, "cpu"]):
             try:
-                return SeparationResult(_run_demucs(mix_wav, out_dir, progress), f"demucs:{DEMUCS_MODEL}")
-            except Exception:  # réseau (poids), mémoire… : on continue sur le mix
-                log.exception("Échec de Demucs : repli sur le mix.")
+                stems = _run_demucs(mix_wav, out_dir, progress, dev)
+                return SeparationResult(stems, f"demucs:{DEMUCS_MODEL}", dev)
+            except Exception:  # réseau (poids), mémoire, opération non gérée par le GPU…
+                log.exception("Échec de Demucs sur %s", dev)
+        log.warning("Demucs indisponible : repli sur le mix (python -m guitarea.models status).")
     progress(1.0)
     return SeparationResult({"other": mix_wav}, "none")

@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 
 from . import __version__, cache, config
 from .analysis.arpeggios import basic_pitch_available
-from .analysis.separation import demucs_available
+from .analysis.separation import demucs_available, separation_ready
 from .audio import validate_upload
 from .errors import GuitAreaError, ImportRefused
 from .jobs import TERMINAL, JobManager
@@ -48,7 +48,8 @@ def _hash_or_404(song_id: str) -> str:
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     return {"status": "ok", "engineVersion": __version__,
-            "separation": demucs_available(), "transcription": basic_pitch_available()}
+            "separation": demucs_available(), "separationReady": separation_ready(),
+            "transcription": basic_pitch_available()}
 
 
 @app.post("/api/jobs", response_model=JobCreated)

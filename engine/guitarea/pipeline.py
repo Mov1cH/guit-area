@@ -22,6 +22,7 @@ from .analysis.key import estimate_key
 from .analysis.rhythm import detect_onsets, extract_rhythm
 from .analysis.sections import segment
 from .analysis.separation import separate
+from .analysis.style import onset_polyphony, pitch_class_energy, section_styles, styles_from_notes
 from .analysis.tempo import bar_boundaries, estimate_beats
 from .audio import decode_to_wav, encode_stem, validate_upload
 from .schema import AnalysisDocument, Level
@@ -43,6 +44,13 @@ def build_levels_safe(doc: dict[str, Any]) -> tuple[dict[str, Any], str]:
     except Exception:
         log.exception("build_levels a échoué : niveaux vides")
         return {}, "error"
+
+
+def _apply_styles(rhythm: list[dict], styles: list[str | None]) -> None:
+    for entry in rhythm:
+        style = styles[entry["sectionIndex"]]
+        if style is not None:
+            entry["style"] = style
 
 
 def _normalize(feat: np.ndarray) -> np.ndarray:
@@ -132,17 +140,24 @@ def _analyze(path: Path, duration: float, song_hash: str, title: str, work: Path
     report("chords", 1.0)
 
     report("rhythm", 0.0)
-    rhythm = extract_rhythm(detect_onsets(y_guitar, sr), grid.beats, grid.downbeats, sections, grid.beats_per_bar)
+    onsets = detect_onsets(y_guitar, sr)
+    rhythm = extract_rhythm(onsets, grid.beats, grid.downbeats, sections, grid.beats_per_bar)
+    report("rhythm", 0.6)
+    # F-ARP-01 : grattage ou arpège, d'après le nombre de hauteurs qui montent à chaque attaque.
+    polyphony = onset_polyphony(pitch_class_energy(y_guitar, sr), onsets.times, sr)
+    _apply_styles(rhythm, section_styles(onsets.times, polyphony, sections))
     report("rhythm", 1.0)
 
     report("arpeggios", 0.0)
     stems_out = cache.stems_dir(song_hash)
     arpeggios: list[dict] = []
     arp_backend = "none"
+    notes: list[arp.Note] = []
     if arp.basic_pitch_available() and "guitar" in sep.stems:
         try:
             notes = arp.transcribe(sep.stems["guitar"], stems_out / "guitar.mid")
             arpeggios = arp.extract_arpeggios(notes, sections, grid.downbeats)
+            _apply_styles(rhythm, styles_from_notes(notes, sections))  # plus fiable que l'audio brut
             arp_backend = "basic-pitch"
         except Exception:
             log.exception("Basic Pitch a échoué : pas d'arpèges")
@@ -162,8 +177,8 @@ def _analyze(path: Path, duration: float, song_hash: str, title: str, work: Path
         "arpeggios": arpeggios,
         "levels": {},
         "meta": {"engineVersion": __version__, "analysisSec": 0.0,
-                 "backends": {"separation": sep.backend, "beats": grid.backend, "chords": "librosa-hmm",
-                              "arpeggios": arp_backend}},
+                 "backends": {"separation": sep.backend, **({"device": sep.device} if sep.device else {}), "beats": grid.backend, "chords": "librosa-hmm",
+                              "arpeggios": arp_backend, "style": "basic-pitch" if notes else "onset-polyphony"}},
     }
 
     report("levels", 0.0)
