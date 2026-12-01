@@ -133,6 +133,36 @@ def load_model(name: str, random: bool):
     return model
 
 
+def diag_random(model, mix):
+    """Repère ce qui rend la sortie non déterministe (mode entraînement, tirages aléatoires)."""
+    import random as pyrand
+
+    train = [n for n, mod in model.named_modules() if mod.training]
+    print(f"[diag] modules en mode entraînement : {len(train)} {train[:3]}")
+    with torch.no_grad():
+        a, b = model(mix), model(mix)
+    print(f"[diag] model(mix) deux fois : {(a - b).abs().max().item():.2e}")
+    used = []
+
+    def state():
+        return (torch.random.get_rng_state().sum().item(), pyrand.getstate()[1][:4], np.random.get_state()[2])
+
+    def pre(mod, _inp):
+        mod._st = state()
+
+    def post(mod, _inp, _out):
+        if mod._st != state():
+            used.append(type(mod).__name__)
+
+    hooks = [m.register_forward_pre_hook(pre) for m in model.modules()]
+    hooks += [m.register_forward_hook(post) for m in model.modules()]
+    with torch.no_grad():
+        model(mix)
+    for h in hooks:
+        h.remove()
+    print(f"[diag] modules qui tirent au hasard : {sorted(set(used))}")
+
+
 def check(model, onnx_path: Path, verbose: bool = False) -> float:
     """Pistes reconstruites depuis l'ONNX contre la sortie PyTorch complète, sur un signal de test."""
     import onnxruntime as ort
@@ -159,6 +189,7 @@ def check(model, onnx_path: Path, verbose: bool = False) -> float:
         out = model._ispec(spec, SEGMENT_SAMPLES) + torch.from_numpy(xt).float()
         wrap = model._ispec(model._mask(z, pt_freq), SEGMENT_SAMPLES) + pt_time
     if verbose:
+        diag_random(model, mix)
         print(f"[diag] ONNX/PyTorch découpé : temps {rel(xt, pt_time):.2e}, spectre {rel(xs, pt_freq):.2e}")
         print(f"[diag] PyTorch découpé / model(mix) : {rel(wrap, ref):.2e}")
         print(f"[diag] amplitude max : model(mix) {ref.abs().max().item():.3f}, entrée {mix.abs().max().item():.3f}")
