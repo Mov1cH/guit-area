@@ -121,6 +121,13 @@ def load_model(name: str, random: bool):
         if hasattr(bag, "models") and len(bag.models) != 1:
             sys.exit(f"{name} est un ensemble de {len(bag.models)} modèles : choisis un modèle simple (htdemucs, htdemucs_6s).")
     model.eval()
+    # htdemucs tire un décalage aléatoire de l'encodage de position à CHAQUE appel, même en
+    # évaluation (augmentation d'entraînement : t_sin_random_shift). Sortie non déterministe :
+    # on le fige à 0, la valeur canonique, avant l'export et la vérification.
+    ct = getattr(model, "crosstransformer", None)
+    if ct is not None and getattr(ct, "sin_random_shift", 0):
+        print(f"sin_random_shift {ct.sin_random_shift} → 0 (sortie déterministe)")
+        ct.sin_random_shift = 0
     assert model.cac, "Le contrat suppose un modèle CaC (complex as channels)."
     assert int(model.segment * model.samplerate) == SEGMENT_SAMPLES, "Longueur de segment inattendue."
     return model
