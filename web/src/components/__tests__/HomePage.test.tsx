@@ -7,6 +7,14 @@ import { api } from '@/lib/api';
 // jsdom n'a ni Worker ni Web Audio : on simule un navigateur compatible (ou non, au cas par cas).
 const support = vi.hoisted(() => ({ value: { ok: true, missing: [] as string[] } }));
 vi.mock('@/lib/browserSupport', () => ({ browserSupport: () => support.value }));
+// Séparation : un modèle « hébergé » de 80 Mo, cache simulé (aucun réseau dans les tests).
+const model = vi.hoisted(() => ({ cached: false, download: vi.fn() }));
+vi.mock('@/engine/client', () => ({ separationSupport: () => ({ available: true, backend: 'wasm', modelSizeMb: 80 }) }));
+vi.mock('@/engine/separation/config', () => ({ separationConfig: () => ({ modelUrl: 'https://modeles.test/htdemucs.onnx', modelSizeMb: 80 }) }));
+vi.mock('@/engine/separation/cache', () => ({
+  isModelCached: async () => model.cached,
+  downloadModel: (...a: unknown[]) => model.download(...a),
+}));
 
 describe('Accueil', () => {
   beforeEach(() => {
@@ -16,6 +24,7 @@ describe('Accueil', () => {
     vi.restoreAllMocks();
     support.value = { ok: true, missing: [] };
     localStorage.clear();
+    model.download.mockReset();
   });
 
   it('analyse impossible tant que la déclaration n’est pas cochée', async () => {
@@ -59,17 +68,41 @@ describe('Accueil', () => {
     expect(screen.getByRole('link', { name: /morceau de démo/ })).toHaveAttribute('href', '/learn/demo');
   });
 
-  it('la séparation est désactivée par défaut, expliquée, et transmise quand on l’active', async () => {
+  it('la séparation est désactivée par défaut, ne télécharge le modèle qu’après accord, puis est transmise', async () => {
+    model.cached = false;
+    model.download.mockImplementation(async (_url: string, onProgress: (l: number, t: number | null) => void) => {
+      onProgress(40e6, 80e6);
+      model.cached = true;
+    });
     const create = vi.spyOn(api, 'createJob').mockResolvedValue({ jobId: 'j1', songId: 'abc' });
     renderAt('/', [{ path: '/', element: <HomePage /> }, { path: '/analysis/:jobId', element: <p>analyse</p> }]);
     const sw = screen.getByRole('switch', { name: /Séparer les instruments/ });
     expect(sw).not.toBeChecked();
-    expect(sw).toHaveAccessibleDescription(/télécharger un modèle/);
+    expect(sw).toHaveAccessibleDescription(/télécharger un modèle d’environ 80 Mo/);
     await userEvent.click(sw);
+    // Activer l'option ne télécharge rien : il faut cliquer sur le bouton qui affiche la taille.
+    const dl = await screen.findByRole('button', { name: 'Télécharger le modèle d’environ 80 Mo' });
+    expect(model.download).not.toHaveBeenCalled();
+    await userEvent.upload(screen.getByTestId('file-input'), new File(['x'], 'chanson.mp3', { type: 'audio/mpeg' }));
+    await userEvent.click(screen.getByTestId('consent-checkbox'));
+    await userEvent.click(dl);
+    expect(model.download).toHaveBeenCalledWith('https://modeles.test/htdemucs.onnx', expect.any(Function), expect.any(AbortSignal));
+    await screen.findByText(/Modèle prêt/);
+    await userEvent.click(screen.getByTestId('analyze-button'));
+    expect(create).toHaveBeenCalledWith(expect.any(File), true, { separate: true });
+  });
+
+  it('sans le modèle en cache, l’analyse se fait sans séparation', async () => {
+    model.cached = false;
+    const create = vi.spyOn(api, 'createJob').mockResolvedValue({ jobId: 'j1', songId: 'abc' });
+    renderAt('/', [{ path: '/', element: <HomePage /> }, { path: '/analysis/:jobId', element: <p>analyse</p> }]);
+    await userEvent.click(screen.getByRole('switch', { name: /Séparer les instruments/ }));
+    await screen.findByRole('button', { name: /Télécharger le modèle/ });
     await userEvent.upload(screen.getByTestId('file-input'), new File(['x'], 'chanson.mp3', { type: 'audio/mpeg' }));
     await userEvent.click(screen.getByTestId('consent-checkbox'));
     await userEvent.click(screen.getByTestId('analyze-button'));
-    expect(create).toHaveBeenCalledWith(expect.any(File), true, { separate: true });
+    expect(create).toHaveBeenCalledWith(expect.any(File), true, { separate: false });
+    expect(model.download).not.toHaveBeenCalled();
   });
 
   it('supprime un morceau après confirmation', async () => {

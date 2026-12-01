@@ -4,6 +4,29 @@ import { localApi } from './localApi';
 import { ApiError } from './apiCore';
 import * as store from './localStore';
 import type { Job } from './analysis';
+import sample from '@/mocks/analysis.sample.json';
+
+// jsdom n'a ni Worker ni Web Audio : le vrai moteur est testé dans web/src/engine. Ici on simule
+// runAnalysis (document d'exemple adapté au fichier) et on garde le vrai sha256Hex.
+vi.mock('@/engine/client', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/engine/client')>();
+  return {
+    ...real,
+    runAnalysis: vi.fn(async (file: File, onProgress: (s: string, f: number) => void, signal?: AbortSignal) => {
+      const hash = await real.sha256Hex(await file.arrayBuffer());
+      for (const step of ['decode', 'tempo', 'key', 'chords'] as const) {
+        await new Promise((r) => setTimeout(r, 30));
+        if (signal?.aborted) throw new DOMException('Analyse annulée', 'AbortError');
+        onProgress(step, 1);
+      }
+      const doc = structuredClone(sample) as unknown as import('./analysis').AnalysisDocument;
+      doc.song = { ...doc.song, id: `sha256:${hash}`, title: file.name.replace(/\.[^.]+$/, '') };
+      doc.levels = {} as typeof doc.levels;
+      doc.meta = { ...doc.meta, backends: { ...doc.meta.backends, separation: 'none' } };
+      return { doc, stems: { other: file } };
+    }),
+  };
+});
 
 let n = 0;
 // File de Node (celui de jsdom n'a pas arrayBuffer()), conforme à celui des navigateurs.

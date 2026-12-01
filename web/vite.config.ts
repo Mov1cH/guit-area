@@ -23,6 +23,8 @@ export default defineConfig({
   },
   preview: { port: 4173, headers: isolationHeaders },
   build: { chunkSizeWarningLimit: 900 },
+  // Worker d'analyse en module ES (type: 'module') : nécessaire au découpage (onnxruntime-web chargé à part).
+  worker: { format: 'es' },
   test: {
     globals: true,
     environment: 'jsdom',

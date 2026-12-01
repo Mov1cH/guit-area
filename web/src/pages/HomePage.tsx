@@ -3,12 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, CircleExclamationPoint, LoaderCircle, Lock, MonitorX } from 'lucide-react';
 import { Dropzone } from '@/components/home/Dropzone';
 import { RecentSongs } from '@/components/home/RecentSongs';
+import { SeparationOption } from '@/components/home/SeparationOption';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FretboardBand } from '@/components/brand/FretboardBand';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { separationSupport } from '@/engine/client';
 import { useLocalState } from '@/hooks/useLocalState';
 import { ANALYSIS_MODE, api, ApiError, USE_FIXTURE, validateAudioFile, type ErrorCode } from '@/lib/api';
@@ -25,14 +25,13 @@ export function HomePage() {
   const consentId = useId();
   const hintId = useId();
   const errorId = useId();
-  const separateId = useId();
-  const separateHintId = useId();
   // Mode navigateur : l'analyse tourne ici, on vérifie que le navigateur en est capable.
   const inBrowser = ANALYSIS_MODE === 'browser' && !USE_FIXTURE;
   const support = useMemo(() => (inBrowser ? browserSupport() : { ok: true, missing: [] }), [inBrowser]);
   const separation = useMemo(() => (inBrowser ? separationSupport() : null), [inBrowser]);
   const [separate, setSeparate] = useLocalState('guitarea.separate', false);
-  const separateOn = !!separation?.available && separate;
+  // Séparation demandée seulement si l'option est active et le modèle déjà en cache.
+  const [separationReady, setSeparationReady] = useState(false);
 
   const pickFile = (f: File | null) => {
     setFile(f);
@@ -46,7 +45,7 @@ export function HomePage() {
     if (!consent) return setError('consent');
     setSending(true);
     try {
-      const { jobId } = await api.createJob(file, consent, { separate: separateOn });
+      const { jobId } = await api.createJob(file, consent, { separate: separationReady });
       navigate(`/analysis/${encodeURIComponent(jobId)}`);
     } catch (e) {
       setError(e instanceof ApiError ? e.code : 'generic');
@@ -109,30 +108,8 @@ export function HomePage() {
                     </Alert>
                   )}
 
-                  {separation && support.ok && (
-                    <div className="flex items-start gap-3 border-y py-4">
-                      <Switch
-                        id={separateId}
-                        data-testid="separation-switch"
-                        checked={separateOn}
-                        onCheckedChange={setSeparate}
-                        disabled={!separation.available}
-                        aria-describedby={separateHintId}
-                        className="mt-0.5"
-                      />
-                      <div className="flex flex-col gap-1">
-                        <Label htmlFor={separateId} className="font-semibold">
-                          {t('home.separate')}
-                        </Label>
-                        <p id={separateHintId} className="text-sm text-muted-foreground">
-                          {separation.available
-                            ? t('home.separateHint', {
-                                size: separation.modelSizeMb ? t('home.separateSize', { mb: separation.modelSizeMb }) : '',
-                              })
-                            : t('home.separateUnavailable')}
-                        </p>
-                      </div>
-                    </div>
+                  {separation && (
+                    <SeparationOption support={separation} checked={separate} onCheckedChange={setSeparate} onReadyChange={setSeparationReady} />
                   )}
 
                   <div className="flex items-start gap-3">
