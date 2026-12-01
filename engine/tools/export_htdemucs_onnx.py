@@ -167,6 +167,9 @@ def check(model, onnx_path: Path, verbose: bool = False) -> float:
     """Pistes reconstruites depuis l'ONNX contre la sortie PyTorch complète, sur un signal de test."""
     import onnxruntime as ort
 
+    # Un nn.Module neuf est en mode entraînement : l'export restaure ce mode sur tout le
+    # modèle (dropout actif). On repasse en évaluation avant de comparer.
+    model.eval()
     torch.manual_seed(0)
     t = torch.arange(SEGMENT_SAMPLES) / 44100
     mix = 0.3 * torch.sin(2 * math.pi * 220 * t) + 0.1 * torch.randn(2, SEGMENT_SAMPLES)
@@ -175,7 +178,7 @@ def check(model, onnx_path: Path, verbose: bool = False) -> float:
         ref = model(mix)
         z = model._spec(mix)
         mag = model._magnitude(z)
-        pt_time, pt_freq = SplitHTDemucs(model)(mix, mag)
+        pt_time, pt_freq = SplitHTDemucs(model).eval()(mix, mag)
     sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
     feeds = {i.name: v for i, v in zip(sess.get_inputs(), [mix.numpy(), mag.numpy().astype(np.float32)])}
     xt, xs = sess.run(None, feeds)
@@ -215,7 +218,7 @@ def main():
         mag = model._magnitude(model._spec(mix))
     print(f"Entrées : signal {tuple(mix.shape)}, spectre {tuple(mag.shape)}")
     torch.onnx.export(
-        SplitHTDemucs(model),
+        SplitHTDemucs(model).eval(),
         (mix, mag),
         str(args.out),
         input_names=["mix", "spec"],
