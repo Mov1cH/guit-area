@@ -1,0 +1,2 @@
+# Le .gitignore racine ignore data/ ; ici data/ = copies versionnées des JSON du moteur.
+!data/

@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
     "dev:fixture": "vite --mode fixture",
-    "build:fixture": "tsc -b && vite build --mode fixture"
+    "build:fixture": "tsc -b && vite build --mode fixture",
+    "sync-levels-data": "node src/levels/tools/sync-data.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.0",
