@@ -40,7 +40,7 @@ class SplitHTDemucs(nn.Module):
     def forward(self, mix: torch.Tensor, mag: torch.Tensor):
         m = self.m
         x = mag
-        B, C, Fq, T = x.shape
+        B, _C, Fq, T = x.shape
         mean = x.mean(dim=(1, 2, 3), keepdim=True)
         std = x.std(dim=(1, 2, 3), keepdim=True)
         x = (x - mean) / (1e-5 + std)
