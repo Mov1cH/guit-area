@@ -40,7 +40,7 @@ export interface OrtRunner {
 }
 
 export async function createOrtRunner(model: ArrayBuffer | Uint8Array, opts: { wasmPath?: string | null; preferGpu?: boolean; threads?: number } = {}): Promise<OrtRunner> {
-  const ort = await import('onnxruntime-web');
+  const ort = await import('onnxruntime-web/webgpu');
   if (opts.wasmPath) ort.env.wasm.wasmPaths = opts.wasmPath;
   if (opts.threads) ort.env.wasm.numThreads = opts.threads;
   const gpu = (opts.preferGpu ?? true) && typeof navigator !== 'undefined' && 'gpu' in navigator;
