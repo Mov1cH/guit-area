@@ -24,6 +24,11 @@ Interface (web/)
   jsdom (MIT), ESLint (MIT), typescript-eslint (MIT), PostCSS & Autoprefixer (MIT)
 - Tests e2e (lot 4) : @playwright/test (Apache-2.0), @axe-core/playwright et axe-core (MPL-2.0)
 - Tests du stockage local (lot 8) : fake-indexeddb 6.2.8 (Apache-2.0), dev uniquement
+- Moteur d'analyse dans le navigateur (lot 8, web/src/engine) : fft.js 4.0.4 (MIT),
+  onnxruntime-web 1.31.1 (MIT) pour la séparation optionnelle ; le modèle Demucs/htdemucs
+  converti en ONNX (MIT, poids Meta) n'est pas distribué : téléchargé après consentement
+- Outil de parité (web/scripts) : tsx 4.23.15 (MIT) ; onnx (Apache-2.0, Python) pour
+  générer les faux modèles de test
 - Image Docker : nginx (BSD-2-Clause), Node.js (MIT) pour la construction
 - Hébergement statique (lot 8) : Vercel, offre gratuite (service, aucun code tiers inclus)
 
