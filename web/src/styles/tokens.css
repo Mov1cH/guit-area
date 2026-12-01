@@ -1,0 +1,332 @@
+/*
+ * Guit Area — design tokens (source unique de vérité).
+ * Trois couches : primitives (valeurs brutes) → sémantiques (rôle, par thème) → composants.
+ * Les composants React et la config Tailwind ne lisent QUE les couches sémantique et composant.
+ * Refonte v2 « ampli vintage » (design-system/guit-area/MASTER.md) : sombre « studio » charbon/crème/ambre par défaut ; clair « papier » via [data-theme="light"].
+ * Contrastes vérifiés par src/styles/contrast.test.ts (texte ≥ 4,5:1, éléments non textuels ≥ 3:1).
+ */
+
+/* ───────────── 1. PRIMITIVES ───────────── */
+:root {
+  /* Refonte v2 « ampli vintage » : neutres chauds (charbon → crème), aucune teinte bleue. */
+  --prim-char-950: #141110;
+  --prim-char-900: #1c1816;
+  --prim-char-850: #231e1b;
+  --prim-char-800: #2b2521;
+  --prim-char-700: #3a322c;
+  --prim-char-600: #4a4038;
+  --prim-sand-500: #8c7c68;
+  --prim-sand-400: #b3a58f;
+  --prim-sand-300: #cfc2ab;
+  --prim-cream-100: #f2e8d5;
+  --prim-cream-50: #f8f2e6;
+  --prim-paper-200: #e8ddca;
+  --prim-paper-150: #efe6d6;
+  --prim-paper-100: #f4ede1;
+  --prim-paper-50: #fbf7f0;
+  --prim-ink-900: #221c17;
+  --prim-ink-700: #5f5347;
+  --prim-ink-600: #7a6a57;
+  --prim-paper-line: #dccfba;
+
+  /* Ambre « voyant d'ampli » : SEULE couleur d'action */
+  --prim-amber-300: #f6bb63;
+  --prim-amber-400: #f2a33a;
+  --prim-amber-700: #a85a05;
+  --prim-amber-800: #8a4a04;
+  --prim-amber-ink: #1a1208;
+
+  /* Laiton (accents secondaires, texte) */
+  --prim-brass-300: #d9bd85;
+  --prim-brass-800: #7a5410;
+
+  /* Palissandre (touche de guitare) */
+  --prim-rosewood-900: #2a1a12;
+  --prim-rosewood-800: #3b2619;
+  --prim-rosewood-700: #4d3222;
+  --prim-nickel-200: #d8ccb7;
+  --prim-nickel-400: #a39782;
+  --prim-pearl-100: #efe4cf;
+
+  /* États */
+  --prim-red-300: #f08a7b;
+  --prim-red-400: #e5604f;
+  --prim-red-700: #b3261e;
+  --prim-red-800: #9c1f19;
+  --prim-teal-300: #7cc2b9;
+  --prim-teal-700: #2d6e67;
+
+  /* Pistes (toujours avec icône + libellé) */
+  --prim-rose-300: #e39aac;
+  --prim-rose-700: #9b3f58;
+  --prim-copper-300: #e5996a;
+  --prim-copper-700: #9a4a1c;
+  --prim-steel-300: #8fb3d1;
+  --prim-steel-700: #3a6489;
+  --prim-olive-300: #a9cc85;
+  --prim-olive-700: #4d6b2c;
+  --prim-gold-300: #e6cb6c;
+  --prim-gold-700: #7d6510;
+
+  --prim-white: #ffffff;
+  --prim-black: #000000;
+
+  /* Espacements (base 4 px) */
+  --space-0: 0px;
+  --space-px: 1px;
+  --space-0-5: 0.125rem;
+  --space-1: 0.25rem;
+  --space-1-5: 0.375rem;
+  --space-2: 0.5rem;
+  --space-2-5: 0.625rem;
+  --space-3: 0.75rem;
+  --space-3-5: 0.875rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-9: 2.25rem;
+  --space-10: 2.5rem;
+  --space-11: 2.75rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+  --space-40: 10rem;
+  --space-48: 12rem;
+  --space-56: 14rem;
+  --space-64: 16rem;
+  --space-72: 18rem;
+  --space-80: 20rem;
+  --space-96: 24rem;
+
+  /* Typo */
+  --prim-font-instrument: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --prim-font-barlow-condensed: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --prim-font-jetbrains: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --prim-size-12: 0.75rem;
+  --prim-size-14: 0.875rem;
+  --prim-size-16: 1rem;
+  --prim-size-18: 1.125rem;
+  --prim-size-20: 1.25rem;
+  --prim-size-24: 1.5rem;
+  --prim-size-32: 2rem;
+  --prim-size-40: 2.5rem;
+  --prim-size-48: 3rem;
+  --prim-size-56: 3.5rem;
+  --prim-size-64: 4rem;
+  --prim-size-80: 5rem;
+  --prim-size-96: 6rem;
+  --prim-size-128: 8rem;
+
+  /* Rayons */
+  --prim-radius-2: 0.125rem;
+  --prim-radius-4: 0.25rem;
+  --prim-radius-6: 0.375rem;
+  --prim-radius-8: 0.5rem;
+  --prim-radius-12: 0.75rem;
+  --prim-radius-16: 1rem;
+  --prim-radius-full: 9999px;
+
+  /* Mouvement */
+  --prim-duration-150: 150ms;
+  --prim-duration-200: 200ms;
+  --prim-duration-300: 300ms;
+  --prim-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --prim-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ───────────── 2. SÉMANTIQUES — thème sombre « studio » (défaut) ───────────── */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: var(--prim-char-950);
+  --color-foreground: var(--prim-cream-100);
+  --color-card: var(--prim-char-900);
+  --color-card-foreground: var(--prim-cream-100);
+  --color-popover: var(--prim-char-850);
+  --color-popover-foreground: var(--prim-cream-100);
+  --color-muted: var(--prim-char-800);
+  --color-muted-foreground: var(--prim-sand-400);
+  --color-surface-hover: var(--prim-char-800);
+  --color-surface-raised: var(--prim-char-850);
+  --color-border: var(--prim-char-700);
+  --color-border-strong: var(--prim-sand-500);
+  --color-input: var(--prim-char-600);
+  /* « primary » = sélection : crème imprimée sur charbon (pas une 2e couleur vive) */
+  --color-primary: var(--prim-cream-100);
+  --color-primary-foreground: var(--prim-char-950);
+  --color-primary-hover: var(--prim-cream-50);
+  --color-primary-text: var(--prim-brass-300);
+  --color-action: var(--prim-amber-400);
+  --color-action-hover: var(--prim-amber-300);
+  --color-action-foreground: var(--prim-amber-ink);
+  --color-action-text: var(--prim-amber-400);
+  --color-destructive: var(--prim-red-400);
+  --color-destructive-foreground: var(--prim-black);
+  --color-destructive-text: var(--prim-red-300);
+  --color-warning: var(--prim-teal-300);
+  --color-ring: var(--prim-cream-100);
+  --color-overlay: rgb(20 17 16 / 0.78);
+
+  --color-fretboard: var(--prim-rosewood-800);
+  --color-fretboard-edge: var(--prim-rosewood-900);
+  --color-fret: var(--prim-nickel-400);
+  --color-nut: var(--prim-pearl-100);
+  --color-string: var(--prim-nickel-200);
+  --color-inlay: var(--prim-rosewood-700);
+  --color-finger: var(--prim-pearl-100);
+  --color-finger-foreground: var(--prim-rosewood-900);
+
+  --color-track-vocals: var(--prim-rose-300);
+  --color-track-drums: var(--prim-copper-300);
+  --color-track-bass: var(--prim-steel-300);
+  --color-track-guitar: var(--prim-olive-300);
+  --color-track-piano: var(--prim-gold-300);
+  --color-track-other: var(--prim-sand-400);
+
+  --shadow-sm: 0 1px 0 rgb(0 0 0 / 0.4);
+  --shadow-md: 0 6px 18px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.5);
+  --glow-action: 0 0 0 6px rgb(242 163 58 / 0.14), 0 0 24px rgb(242 163 58 / 0.35);
+}
+
+/* Thème clair « papier » */
+[data-theme='light'] {
+  color-scheme: light;
+  --color-background: var(--prim-paper-100);
+  --color-foreground: var(--prim-ink-900);
+  --color-card: var(--prim-paper-50);
+  --color-card-foreground: var(--prim-ink-900);
+  --color-popover: var(--prim-paper-50);
+  --color-popover-foreground: var(--prim-ink-900);
+  --color-muted: var(--prim-paper-200);
+  --color-muted-foreground: var(--prim-ink-700);
+  --color-surface-hover: var(--prim-paper-150);
+  --color-surface-raised: var(--prim-paper-150);
+  --color-border: var(--prim-paper-line);
+  --color-border-strong: var(--prim-ink-600);
+  --color-input: var(--prim-ink-600);
+  --color-primary: var(--prim-ink-900);
+  --color-primary-foreground: var(--prim-paper-100);
+  --color-primary-hover: var(--prim-ink-700);
+  --color-primary-text: var(--prim-brass-800);
+  --color-action: var(--prim-amber-700);
+  --color-action-hover: var(--prim-amber-800);
+  --color-action-foreground: var(--prim-white);
+  --color-action-text: var(--prim-amber-800);
+  --color-destructive: var(--prim-red-700);
+  --color-destructive-foreground: var(--prim-white);
+  --color-destructive-text: var(--prim-red-800);
+  --color-warning: var(--prim-teal-700);
+  --color-ring: var(--prim-ink-900);
+  --color-overlay: rgb(34 28 23 / 0.45);
+
+  --color-fretboard: var(--prim-rosewood-800);
+  --color-fretboard-edge: var(--prim-rosewood-900);
+  --color-fret: var(--prim-nickel-400);
+  --color-nut: var(--prim-pearl-100);
+  --color-string: var(--prim-nickel-200);
+  --color-inlay: var(--prim-rosewood-700);
+  --color-finger: var(--prim-pearl-100);
+  --color-finger-foreground: var(--prim-rosewood-900);
+
+  --color-track-vocals: var(--prim-rose-700);
+  --color-track-drums: var(--prim-copper-700);
+  --color-track-bass: var(--prim-steel-700);
+  --color-track-guitar: var(--prim-olive-700);
+  --color-track-piano: var(--prim-gold-700);
+  --color-track-other: var(--prim-ink-600);
+
+  --shadow-sm: 0 1px 0 rgb(34 28 23 / 0.08);
+  --shadow-md: 0 6px 18px rgb(34 28 23 / 0.1);
+  --shadow-lg: 0 16px 40px rgb(34 28 23 / 0.14);
+  --glow-action: 0 0 0 6px rgb(168 90 5 / 0.14);
+}
+
+/* Sémantiques indépendantes du thème */
+:root {
+  --font-ui: var(--prim-font-instrument);
+  --font-display: var(--prim-font-barlow-condensed);
+  --font-mono: var(--prim-font-jetbrains);
+  --font-logo: var(--prim-font-barlow-condensed);
+
+  --font-size-caption: var(--prim-size-12);
+  --font-size-small: var(--prim-size-14);
+  --font-size-body: var(--prim-size-16);
+  --font-size-lead: var(--prim-size-18);
+  --font-size-h3: var(--prim-size-20);
+  --font-size-h2: var(--prim-size-24);
+  --font-size-h1: var(--prim-size-40);
+  --font-size-display: var(--prim-size-56);
+  --font-size-display-xl: var(--prim-size-96);
+  --font-size-chord-next: var(--prim-size-40);
+  --font-size-chord-current: var(--prim-size-80);
+  --font-size-chord-hero: var(--prim-size-128);
+  --letter-spacing-label: 0.12em;
+  --letter-spacing-display: -0.01em;
+  --line-height-body: 1.5;
+  --line-height-tight: 1.15;
+  --line-height-display: 0.92;
+
+  --radius-sm: var(--prim-radius-2);
+  --radius-md: var(--prim-radius-4);
+  --radius-lg: var(--prim-radius-6);
+  --radius-xl: var(--prim-radius-8);
+  --radius-full: var(--prim-radius-full);
+
+  --duration-fast: var(--prim-duration-150);
+  --duration-base: var(--prim-duration-200);
+  --duration-slow: var(--prim-duration-300);
+  --ease-out: var(--prim-ease-out);
+  --ease-in-out: var(--prim-ease-in-out);
+
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+}
+
+/* ───────────── 3. COMPOSANTS ───────────── */
+:root {
+  --touch-target-min: var(--space-11); /* 44 px */
+  --header-height: var(--space-14);
+  --player-height: var(--space-20);
+  --content-max-width: 90rem;
+  --prose-max-width: 36rem;
+  --learn-height: calc(100dvh - var(--header-height));
+  --mixer-width: var(--space-96);
+  --player-height-mobile: var(--space-32);
+
+  --button-height-sm: var(--space-9);
+  --button-height-md: var(--space-11);
+  --button-height-lg: var(--space-12);
+  --button-radius: var(--radius-md);
+  --button-play-size: var(--space-14);
+
+  --card-radius: var(--radius-lg);
+  --card-padding: var(--space-4);
+
+  --chord-current-size: var(--font-size-chord-current);
+  --chord-next-size: var(--font-size-chord-next);
+  --chord-strip-cell-width: var(--space-24);
+  --chord-strip-cell-height: var(--space-16);
+  --chord-diagram-width: var(--space-40);
+
+  --dropzone-min-height: var(--space-56);
+  --track-row-height: var(--space-14);
+  --tab-panel-height: var(--space-40);
+  --rhythm-cell-min: var(--space-10);
+  --progress-height: var(--space-2);
+  --uncertain-underline-width: 3px;
+}
+
+/* Mouvement réduit : toutes les durées tombent à ~0 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+  }
+}

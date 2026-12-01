@@ -1,0 +1,245 @@
+{
+ "version": 1,
+ "patterns": [
+  {
+   "name": "Noires : B B B B",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D-D-D-D-"
+  },
+  {
+   "name": "Blanches : B B",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D---D---"
+  },
+  {
+   "name": "Ronde : B",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D-------"
+  },
+  {
+   "name": "Croches : B H B H B H B H",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "DUDUDUDU"
+  },
+  {
+   "name": "Folk de base : B B H H B H",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D-DU-UDU"
+  },
+  {
+   "name": "Folk complet : B B H B H B H",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D-DUDUDU"
+  },
+  {
+   "name": "Folk court : B B H B H B",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D-DUDUD-"
+  },
+  {
+   "name": "Ballade pop : B B B H B H",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D-D-DUDU"
+  },
+  {
+   "name": "Ballade syncopée : B B H B H",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D-D--UDU"
+  },
+  {
+   "name": "Rock binaire : B B H B B H",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D-DUD-DU"
+  },
+  {
+   "name": "Shuffle droit : B B H B B",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D-DUD-D-"
+  },
+  {
+   "name": "Marche : B B B B H",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D-D-D-DU"
+  },
+  {
+   "name": "Pop syncopée : B B B H H",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D-D-DU-U"
+  },
+  {
+   "name": "Pop énergique : B H B H H B H",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "DUDU-UDU"
+  },
+  {
+   "name": "Chanson : B H B B",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D--UD-D-"
+  },
+  {
+   "name": "Bossa simplifiée : B H B H B H",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D--UDUDU"
+  },
+  {
+   "name": "Calypso : B B H H B",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D-DU-UD-"
+  },
+  {
+   "name": "Tresillo : B H B",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D--U--D-"
+  },
+  {
+   "name": "Reggae contretemps : H H H H",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "-U-U-U-U"
+  },
+  {
+   "name": "Contretemps folk : H B H H B H",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "-UDU-UDU"
+  },
+  {
+   "name": "Galop croches : B H B B H B",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "DUD-DUD-"
+  },
+  {
+   "name": "Pop étouffé : B X H B X H",
+   "timeSignature": "4/4",
+   "subdivision": 8,
+   "pattern": "D-xUD-xU"
+  },
+  {
+   "name": "Doubles croches : B H B H B H B H B H B H B H B H",
+   "timeSignature": "4/4",
+   "subdivision": 16,
+   "pattern": "DUDUDUDUDUDUDUDU"
+  },
+  {
+   "name": "Galop : B B H B B H B B H B B H",
+   "timeSignature": "4/4",
+   "subdivision": 16,
+   "pattern": "D-DUD-DUD-DUD-DU"
+  },
+  {
+   "name": "Galop inversé : B H B B H B B H B B H B",
+   "timeSignature": "4/4",
+   "subdivision": 16,
+   "pattern": "DUD-DUD-DUD-DUD-"
+  },
+  {
+   "name": "Pop en doubles : B B B H B B B B H B",
+   "timeSignature": "4/4",
+   "subdivision": 16,
+   "pattern": "D-D-DUD-D-D-DUD-"
+  },
+  {
+   "name": "Funk de base : B H B B H B H B B H",
+   "timeSignature": "4/4",
+   "subdivision": 16,
+   "pattern": "D--UD-DUD--UD-DU"
+  },
+  {
+   "name": "Funk étouffé : B X H B X H B X H B X H",
+   "timeSignature": "4/4",
+   "subdivision": 16,
+   "pattern": "D-xUD-xUD-xUD-xU"
+  },
+  {
+   "name": "Rock en doubles : B B H B B H H B H B B H",
+   "timeSignature": "4/4",
+   "subdivision": 16,
+   "pattern": "D-DUD-DU-UDUD-DU"
+  },
+  {
+   "name": "Disco : B H H B H H B H H B H H",
+   "timeSignature": "4/4",
+   "subdivision": 16,
+   "pattern": "DU-UDU-UDU-UDU-U"
+  },
+  {
+   "name": "Ballade en doubles : B B H B B H",
+   "timeSignature": "4/4",
+   "subdivision": 16,
+   "pattern": "D---D--UD---D--U"
+  },
+  {
+   "name": "Tresillo en doubles : B H B B H B",
+   "timeSignature": "4/4",
+   "subdivision": 16,
+   "pattern": "D--U--D-D--U--D-"
+  },
+  {
+   "name": "Contretemps en doubles : B H B H B H B H",
+   "timeSignature": "4/4",
+   "subdivision": 16,
+   "pattern": "--DU--DU--DU--DU"
+  },
+  {
+   "name": "Pop-rock en doubles : B B H H B H H B H H B H",
+   "timeSignature": "4/4",
+   "subdivision": 16,
+   "pattern": "D-DU-UDU-UDU-UDU"
+  },
+  {
+   "name": "Valse en noires : B B B",
+   "timeSignature": "3/4",
+   "subdivision": 8,
+   "pattern": "D-D-D-"
+  },
+  {
+   "name": "Valse folk : B B H B H",
+   "timeSignature": "3/4",
+   "subdivision": 8,
+   "pattern": "D-DUDU"
+  },
+  {
+   "name": "Valse lente : B B",
+   "timeSignature": "3/4",
+   "subdivision": 8,
+   "pattern": "D---D-"
+  },
+  {
+   "name": "Croches à trois temps : B H B H B H",
+   "timeSignature": "3/4",
+   "subdivision": 8,
+   "pattern": "DUDUDU"
+  },
+  {
+   "name": "Six-huit en croches : B H B H B H",
+   "timeSignature": "6/8",
+   "subdivision": 8,
+   "pattern": "DUDUDU"
+  },
+  {
+   "name": "Six-huit lent : B H",
+   "timeSignature": "6/8",
+   "subdivision": 8,
+   "pattern": "D--U--"
+  }
+ ]
+}

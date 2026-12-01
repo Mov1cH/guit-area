@@ -2,15 +2,38 @@ Guit Area — licences des composants tiers
 Le code de Guit Area est publié sous AGPL-3.0 (voir LICENSE).
 
 Moteur (engine/)
-- FastAPI (MIT), Uvicorn (BSD-3), Pydantic (MIT)
+- FastAPI (MIT), Starlette (BSD-3), Uvicorn (BSD-3), Pydantic (MIT), python-multipart (Apache-2.0)
 - librosa (ISC), NumPy (BSD-3), SciPy (BSD-3), soundfile (BSD-3)
-- Demucs (MIT) — optionnel, modèle htdemucs_6s
+- Demucs (MIT) — optionnel, modèle htdemucs_6s ; PyTorch (BSD-3), torchaudio (BSD-2)
 - madmom (code BSD, modèles CC BY-NC-SA 4.0 : usage non commercial) — optionnel
 - Basic Pitch (Apache-2.0) — optionnel
 - Essentia (AGPL-3.0) — optionnel
-- FFmpeg (LGPL-2.1+) — binaire système
+- FFmpeg (LGPL-2.1+) — binaire système ; libopus (BSD-3) pour l'encodage des pistes
+- Développement : pytest (MIT), httpx (BSD-3), mir_eval (MIT), ruff (MIT)
 
 Interface (web/)
-- React (MIT), Vite (MIT), Tailwind CSS (MIT), shadcn/ui & Radix (MIT)
-- Lucide (ISC), Tone.js (MIT), alphaTab (MPL-2.0), SVGuitar (MIT)
-- Polices : Plus Jakarta Sans, JetBrains Mono, Righteous (SIL OFL 1.1)
+- React, React DOM (MIT), React Router (MIT), Vite (MIT), Tailwind CSS (MIT), tailwindcss-animate (MIT)
+- shadcn/ui (MIT, composants copiés dans web/src/components/ui) & Radix UI primitives (MIT)
+- class-variance-authority (Apache-2.0), clsx (MIT), tailwind-merge (MIT)
+- Lucide / lucide-react (ISC), Tone.js (MIT)
+- alphaTab (MPL-2.0), SVGuitar (MIT) — prévus hors MVP, non utilisés pour l'instant
+  (tablature et diagrammes : SVG maison)
+- Polices auto-hébergées via @fontsource (paquets MIT) : Instrument Sans, Barlow Condensed,
+  JetBrains Mono (SIL OFL 1.1)
+- Outils de développement : TypeScript (Apache-2.0), Vitest (MIT), Testing Library (MIT),
+  jsdom (MIT), ESLint (MIT), typescript-eslint (MIT), PostCSS & Autoprefixer (MIT)
+- Tests e2e (lot 4) : @playwright/test (Apache-2.0), @axe-core/playwright et axe-core (MPL-2.0)
+- Tests du stockage local (lot 8) : fake-indexeddb 6.2.8 (Apache-2.0), dev uniquement
+- Moteur d'analyse dans le navigateur (lot 8, web/src/engine) : fft.js 4.0.4 (MIT),
+  onnxruntime-web 1.31.1 (MIT) pour la séparation optionnelle ; le modèle Demucs/htdemucs
+  converti en ONNX (MIT, poids Meta) n'est pas distribué : téléchargé après consentement
+- Outil de parité (web/scripts) : tsx 4.23.15 (MIT) ; onnx (Apache-2.0, Python) pour
+  générer les faux modèles de test
+- Image Docker : nginx (BSD-2-Clause), Node.js (MIT) pour la construction
+- Hébergement statique (lot 8) : Vercel, offre gratuite (service, aucun code tiers inclus)
+
+Qualité et tests (dev uniquement, non distribués)
+- pytest (MIT), Ruff (MIT), mir_eval (MIT), httpx (BSD-3)
+- Playwright / @playwright/test (Apache-2.0), axe-core et @axe-core/playwright (MPL-2.0)
+- GitHub Actions officielles actions/checkout, setup-python, setup-node, cache, upload-artifact (MIT)
+- actionlint (MIT) et ShellCheck (GPL-3.0) : outils de vérification locaux, non inclus
