@@ -232,6 +232,8 @@ export const fr = {
     loopActive: 'Boucle {a} → {b}',
     loopArmed: 'Début A placé à {a} : appuie encore pour placer B',
     metronome: 'Métronome',
+    fullscreen: 'Plein écran',
+    fullscreenExit: 'Quitter le plein écran',
     countIn: 'Décompte d’une mesure',
     countInRunning: 'Prêt ? {n}',
     transpose: 'Transposition',

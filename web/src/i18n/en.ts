@@ -30,6 +30,8 @@ export const en: DeepPartial<Dictionary> = {
     speed: 'Speed',
     loop: 'A-B loop',
     metronome: 'Metronome',
+    fullscreen: 'Full screen',
+    fullscreenExit: 'Exit full screen',
     levels: { beginner: 'Beginner', easy: 'Easy', intermediate: 'Intermediate', advanced: 'Advanced' },
   },
   youtube: {
