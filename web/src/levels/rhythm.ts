@@ -1,8 +1,8 @@
 /**
  * Rythmique par niveau (F-RYT-02). Port fidèle de engine/guitarea/levels/rhythm.py.
  * Convention du balancier (contrat) : pas pair = D, impair = U ; chaque niveau émet la plus petite
- * subdivision qui représente son motif (8 sans double croche). Nom : motif le plus proche
- * (distance de Hamming) de data/strum_patterns.json.
+ * subdivision qui représente son motif (8 sans double croche). Nom : celui de data/strum_patterns.json
+ * seulement si le motif est identique (Hamming nul en doubles croches), sinon les coups réels.
  */
 import type { LevelKey, LevelRhythm } from '@/lib/analysis';
 import patternsData from './data/strum_patterns.json';
@@ -88,23 +88,28 @@ export function hamming(a: string, b: string): number {
   return d;
 }
 
-/** Nom du motif de la bibliothèque le plus proche (Hamming en doubles croches, même signature). */
+/** Coups dans l'ordre : B (bas), H (haut), X (étouffé). */
+export function strokesLabel(pattern: string): string {
+  return [...pattern]
+    .map(norm)
+    .filter((c) => c !== '-')
+    .map((c) => (c === 'D' ? 'B' : c === 'U' ? 'H' : 'X'))
+    .join(' ');
+}
+
+/**
+ * Nom du motif : celui de la bibliothèque s'il est identique (même signature, comparaison en doubles
+ * croches), sinon « Motif détecté : » suivi des coups réels. Avant, le motif le plus proche était
+ * toujours retenu, si bien que des morceaux différents affichaient le même nom.
+ */
 export function patternName(pattern: string, meter: Meter): string {
   const n16 = meter.steps16;
   const sig = `${meter.numerator}/${meter.denominator}`;
-  const lib = loadPatterns().filter((p) => p.timeSignature === sig);
-  if (!lib.length) return DEFAULT_NAME;
   const target = to16(pattern, n16);
-  let best = lib[0];
-  let bestD = hamming(target, to16(best.pattern, n16));
-  for (const p of lib.slice(1)) {
-    const d = hamming(target, to16(p.pattern, n16));
-    if (d < bestD) {
-      best = p;
-      bestD = d;
-    }
-  }
-  return best.name;
+  const exact = loadPatterns().find((p) => p.timeSignature === sig && hamming(target, to16(p.pattern, n16)) === 0);
+  if (exact) return exact.name;
+  const strokes = strokesLabel(pattern);
+  return strokes ? `${DEFAULT_NAME} : ${strokes}` : DEFAULT_NAME;
 }
 
 const asc = (s: Iterable<number>) => [...s].sort((a, b) => a - b);

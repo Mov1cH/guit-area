@@ -98,7 +98,7 @@ def test_pattern_names():
     assert pattern_name("D-DUD-DUD-DUD-DU", M44) == "Galop : B B H B B H B B H B B H"
     assert pattern_name("D-DU-UD-", M44) == "Calypso : B B H H B"
     assert pattern_name("D-D-D-", Meter(3, 4)).startswith("Valse en noires")
-    assert pattern_name("D-D-D-D-", Meter(5, 4)) == "Motif détecté"
+    assert pattern_name("D-D-D-D-", Meter(5, 4)) == "Motif détecté : B B B B"
 
 
 def test_level_rhythm_sections():

@@ -33,6 +33,9 @@ describe('rythmique par niveau', () => {
     expect(patternName('D-D-D-D-', M44)).toBe('Noires : B B B B');
     expect(patternName('D-DU-UDU', M44)).toBe('Folk de base : B B H H B H');
     expect(patternName('D---D-D---D-D-D-', M44)).toBe('Folk de base : B B H H B H');
-    expect(patternName('D-D-D-D-', new Meter(5, 4))).toBe('Motif détecté');
+    expect(patternName('D-D-D-D-', new Meter(5, 4))).toBe('Motif détecté : B B B B');
+    // motif absent de la bibliothèque : on affiche les coups réels, pas le voisin le plus proche
+    expect(patternName('DU--------DUD-DU', M44)).toBe('Motif détecté : B H B H B B H');
+    expect(patternName('--------', M44)).toBe('Motif détecté');
   });
 });

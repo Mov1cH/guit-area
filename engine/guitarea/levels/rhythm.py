@@ -90,16 +90,22 @@ def hamming(a: str, b: str) -> int:
     return sum(x != y for x, y in zip(a, b)) + abs(len(a) - len(b))
 
 
+def strokes_label(pattern: str) -> str:
+    """Coups dans l'ordre : B (bas), H (haut), X (étouffé)."""
+    names = {"D": "B", "U": "H", "x": "X"}
+    return " ".join(names[c] for c in (_norm(ch) for ch in pattern) if c != "-")
+
+
 def pattern_name(pattern: str, meter: Meter) -> str:
-    """Nom du motif de la bibliothèque le plus proche (distance de Hamming en doubles croches)."""
+    """Nom de la bibliothèque si le motif est identique (doubles croches), sinon les coups réels."""
     n16 = meter.steps16
     sig = f"{meter.numerator}/{meter.denominator}"
-    lib = [p for p in load_patterns() if p["timeSignature"] == sig]
-    if not lib:
-        return DEFAULT_NAME
     target = _to_16(pattern, n16)
-    best = min(lib, key=lambda p: hamming(target, _to_16(p["pattern"], n16)))
-    return best["name"]
+    for p in load_patterns():
+        if p["timeSignature"] == sig and hamming(target, _to_16(p["pattern"], n16)) == 0:
+            return p["name"]
+    strokes = strokes_label(pattern)
+    return f"{DEFAULT_NAME} : {strokes}" if strokes else DEFAULT_NAME
 
 
 def level_pattern(pattern: str, subdivision: int | None, accents, meter: Meter,

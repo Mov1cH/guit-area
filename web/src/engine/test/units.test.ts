@@ -28,6 +28,15 @@ describe('rythmique', () => {
     expect(patternFromBars([quantizeBar(onsets, grid)], 16)?.pattern).toBe('DU------x-------');
   });
 
+  it('consensus par case : une mesure bruitée ne change pas le motif', () => {
+    const grid = [0, 0.5, 1, 1.5, 2];
+    const bar = (times: number[]) =>
+      quantizeBar({ times, strengths: times.map(() => 1), muted: times.map(() => false) }, grid);
+    const base = [0, 0.75, 1, 1.25, 1.75];
+    const bars = [bar(base), bar([...base, 0.5]), bar(base.slice(1)), bar([...base, 0.25])];
+    expect(patternFromBars(bars, 16)?.pattern).toBe('D--UDU-U');
+  });
+
   it('motif par section', () => {
     const beats = Array.from({ length: 16 }, (_, i) => i * 0.5);
     const downbeats = beats.filter((_, i) => i % 4 === 0);
